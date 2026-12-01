@@ -1,0 +1,24 @@
+GNOME SURVIVAL: Rift Runner
+Copyright (c) 2026 Suno. All rights reserved.
+
+This repository (game code, Gno realm code, art, music, sound effects,
+video, story text, and the game title) is made public only so that it can
+be viewed, played, and judged for the Gnome Tavern Hackathon (Gno.land,
+DoraHacks).
+
+You may:
+  - play the game at the public link, and
+  - read the source code to review or judge the project.
+
+You may NOT, without written permission from the copyright holder:
+  - copy, modify, or redistribute any part of this repository,
+  - publish, sell, or host the game or its assets elsewhere, or
+  - use the art, music, sound, story, or title in other works.
+
+Third-party note:
+  - Smart contracts in /realms run on Gno.land, whose own software is
+    licensed separately by its authors. This notice covers only the code
+    and assets written or generated for this project.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+Test GNOT and in-game G have no cash value.
