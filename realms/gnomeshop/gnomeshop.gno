@@ -29,6 +29,7 @@ const (
 	AttendReward  int64 = 50_000      // 출석 보상 0.050 G (잠금, 준비금에서 배정)
 	ChickenDemo         = "chicken_demo"
 	ChickenSupply       = 10 // 치킨 교환권 [데모] 전체 10장
+	MaxSave             = 24000 // 지갑 저장 1건 최대 글자 수
 )
 
 var (
@@ -44,6 +45,7 @@ var (
 	ErrHasItem      = errors.New("already claimed by this account")
 	ErrNotVerifier  = errors.New("caller is not the verifier")
 	ErrClaimUsed    = errors.New("claim id already used")
+	ErrSaveSize     = errors.New("save data is empty or too large")
 )
 
 // 배포 전에 새 지갑 주소로 바꾸세요. 비어 있으면 검증자 지급 기능은 꺼져 있습니다.
@@ -63,6 +65,8 @@ var (
 	minted      = map[string]int{}    // 한정 상품 → 발행 수
 	hasLimited  = map[string]bool{}   // 주소|한정 상품
 	limitSupply = map[string]int{ChickenDemo: ChickenSupply}
+	saves       = map[string]string{} // 주소 → 게임 세이브 (본인만 덮어쓰기)
+	savedAt     = map[string]int64{}  // 주소 → 저장 시각 (유닉스 초)
 )
 
 func today() string { return time.Now().UTC().Format("2006-01-02") }
@@ -223,6 +227,16 @@ func verifiedGrant(caller, to string, ugnot int64, claimID string) error {
 	return nil
 }
 
+// storeSave: 세이브는 호출한 본인 주소에만 저장 (다른 사람 기록은 못 바꿈).
+func storeSave(addr, blob string, now int64) error {
+	if len(blob) == 0 || len(blob) > MaxSave {
+		return ErrSaveSize
+	}
+	saves[addr] = blob
+	savedAt[addr] = now
+	return nil
+}
+
 func must(err error) {
 	if err != nil {
 		panic(err.Error())
@@ -287,7 +301,16 @@ func GrantVerified(cur realm, to string, ugnot int64, claimID string) {
 	must(verifiedGrant(caller(cur), to, ugnot, claimID))
 }
 
+// Save: 게임 세이브를 내 주소에 저장 (송금 없음, 수수료만).
+func Save(cur realm, blob string) {
+	runtime.AssertOriginCall()
+	must(storeSave(caller(cur), blob, time.Now().Unix()))
+}
+
 // ---------- 읽기 전용 (vm/qeval) ----------
+
+func SaveOf(addr string) string { return saves[addr] }
+func SavedAt(addr string) int64 { return savedAt[addr] }
 
 func DepositOf(addr string) int64          { return deposit[addr] }
 func LockedOf(addr string) int64           { return locked[addr] }
@@ -322,6 +345,7 @@ func Render(_ string) string {
 	b.WriteString("Hackathon demo · no cash value · mainnet not supported. 1 G = 1,000,000 ugnot (test GNOT).\n\n")
 	b.WriteString("- Prism Vault hull: 1.000 G · Emergency revive: 0.200 G (max 2 per run)\n")
 	b.WriteString("- Deposits are spendable and withdrawable. Verified farming rewards are spendable, withdrawal locked.\n")
+	b.WriteString("- Wallet save: each address can store its own game save (Save / SaveOf).\n")
 	b.WriteString("- Chicken voucher [demo]: " + strconv.Itoa(LimitedLeft(ChickenDemo)) + "/" + strconv.Itoa(ChickenSupply) + " left. No real exchange.\n")
 	return b.String()
 }

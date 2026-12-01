@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# GNOME SURVIVAL shop realm: deploy to the Onyx TESTNET (onyx-1) only.
+# Usage (inside WSL, in this folder):  bash deploy-onyx.sh gs-onyx-test
+# - Uses a NEW test-only key. Never use the old exposed wallet or mainnet funds.
+# - Never paste your recovery phrase or password anywhere except gnokey's own prompt.
+set -euo pipefail
+KEY="${1:-gs-onyx-test}"
+REMOTE="https://rpc.onyx.testnets.gno.land"
+CHAIN="onyx-1"
+
+echo "== 1/5 network check"
+NET=$(curl -s "$REMOTE/status" | grep -o '"network":"[^"]*"' | head -1)
+echo "   $NET"
+[ "$NET" = "\"network\":\"$CHAIN\"" ] || { echo "STOP: not $CHAIN"; exit 1; }
+
+echo "== 2/5 key address"
+ADDR=$(gnokey list | grep -E "\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1 || true)
+[ -n "$ADDR" ] || { echo "STOP: key '$KEY' not found. Run: gnokey add $KEY"; exit 1; }
+echo "   $ADDR"
+
+echo "== 3/5 tests"
+gno test -v . 2>&1 | tail -15
+
+PKG="gno.land/r/$ADDR/gnomeshop"
+printf 'module = "%s"\ngno = "0.9"\n' "$PKG" > gnomod.toml
+echo "== 4/5 deploy $PKG (gnokey will ask for your key password)"
+gnokey maketx addpkg -pkgdir . -pkgpath "$PKG" \
+  -gas-fee 3000000ugnot -gas-wanted 60000000 \
+  -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$KEY"
+
+echo "== 5/5 check (a number means it is callable)"
+gnokey query vm/qeval -remote "$REMOTE" -data "$PKG.ReserveFree()" || true
+echo
+echo "Send Claude ONLY this line (public info):"
+echo "   SHOP_REALM=$PKG"

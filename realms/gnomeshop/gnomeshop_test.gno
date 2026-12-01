@@ -22,6 +22,8 @@ func reset() {
 	minted = map[string]int{}
 	hasLimited = map[string]bool{}
 	verifier = ""
+	saves = map[string]string{}
+	savedAt = map[string]int64{}
 }
 
 // 장부 불변식: 들어온 돈 = 입금합계 + 배정보상 + 미배정준비금 + 매출
@@ -192,5 +194,25 @@ func TestAttendCrossingCreditsSigner(cur realm, t *testing.T) {
 	Attend(cross(cur))
 	if LockedOf(alice) != AttendReward || LockedOf(bob) != 0 || DepositOf(alice) != 0 || !AttendedToday(alice) {
 		t.Fatalf("attendance must be credited as locked reward to the signer only")
+	}
+}
+
+func TestSaveOwnAddressAndSize(t *testing.T) {
+	reset()
+	if err := storeSave(alice, "", 1); err != ErrSaveSize {
+		t.Fatalf("empty save must fail: %v", err)
+	}
+	big := make([]byte, MaxSave+1)
+	for i := range big {
+		big[i] = 'a'
+	}
+	if err := storeSave(alice, string(big), 1); err != ErrSaveSize {
+		t.Fatalf("oversized save must fail: %v", err)
+	}
+	must(storeSave(alice, "v1", 10))
+	must(storeSave(bob, "bob", 11))
+	must(storeSave(alice, "v2", 12))
+	if SaveOf(alice) != "v2" || SavedAt(alice) != 12 || SaveOf(bob) != "bob" || SaveOf(carol) != "" {
+		t.Fatalf("save map wrong: a=%q b=%q c=%q", SaveOf(alice), SaveOf(bob), SaveOf(carol))
 	}
 }
