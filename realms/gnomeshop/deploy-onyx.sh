@@ -9,7 +9,7 @@ REMOTE="https://rpc.onyx.testnets.gno.land"
 CHAIN="onyx-1"
 
 echo "== 1/5 network check"
-NET=$(curl -s "$REMOTE/status" | grep -o '"network":"[^"]*"' | head -1)
+NET=$(curl -s "$REMOTE/status" | tr -d ' \n\r' | grep -o '"network":"[^"]*"' | head -1 || true)
 echo "   $NET"
 [ "$NET" = "\"network\":\"$CHAIN\"" ] || { echo "STOP: not $CHAIN"; exit 1; }
 
