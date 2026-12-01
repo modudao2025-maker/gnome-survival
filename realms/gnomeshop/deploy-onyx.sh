@@ -18,11 +18,11 @@ ADDR=$(gnokey list | grep -E "\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1 |
 [ -n "$ADDR" ] || { echo "STOP: key '$KEY' not found. Run: gnokey add $KEY"; exit 1; }
 echo "   $ADDR"
 
-echo "== 3/5 tests"
-gno test -v . 2>&1 | tail -15
-
 PKG="gno.land/r/$ADDR/gnomeshop"
 printf 'module = "%s"\ngno = "0.9"\n' "$PKG" > gnomod.toml
+echo "== 3/5 tests ($PKG)"
+if ! gno test -v . > /tmp/gs-test.log 2>&1; then tail -25 /tmp/gs-test.log; echo "STOP: tests failed - nothing was deployed"; exit 1; fi
+grep -E "^(--- |ok|PASS)" /tmp/gs-test.log | tail -15
 echo "== 4/5 deploy $PKG (gnokey will ask for your key password)"
 gnokey maketx addpkg -pkgdir . -pkgpath "$PKG" \
   -gas-fee 3000000ugnot -gas-wanted 60000000 \
