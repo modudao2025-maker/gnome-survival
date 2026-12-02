@@ -28,7 +28,8 @@ gnokey maketx addpkg -pkgdir . -pkgpath "$PKG" \
   -gas-fee 3000000ugnot -gas-wanted 60000000 \
   -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$KEY"
 
-echo "== 5/5 check (a number means it is callable)"
+echo "== 5/5 check (waiting 8s for the node; a number means it is callable)"
+sleep 8
 gnokey query vm/qeval -remote "$REMOTE" -data "$PKG.ReserveFree()" || true
 echo
 echo "Send Claude ONLY this line (public info):"
