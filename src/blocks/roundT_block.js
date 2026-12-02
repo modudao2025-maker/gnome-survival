@@ -4,8 +4,8 @@
    2) 잠금 조각이 흩어지며 충격파 · 금고 뒤로 리프트(차원 균열)가 세로로 찢어짐
    3) 리프트에서 나온 부품들이 기울어진 궤도를 돌고 · 크리스탈 파편이 감속하며 퍼짐 · 디지털 골드 판독기
    4) 보상은 아래 홀로 슬롯에 도킹 · 글리치 타이틀 */
-const JP_URL={c:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/1be0b43d-ad54-4ec0-9b12-d686cfdbe539.jpg',o:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/ffbf4aa1-0bf6-46fe-99a0-43a990698cc5.jpg'},JP_IMG={};
-function jpPreload(){for(const k in JP_URL){if(JP_IMG[k])continue;const im=new Image();im.decoding='async';im.src=JP_URL[k];JP_IMG[k]=im}}
+const JP_URL={c:'./assets/cine/rift_vault_closed.jpg',o:'./assets/cine/rift_vault_open.jpg'},JP_CDN={c:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/1be0b43d-ad54-4ec0-9b12-d686cfdbe539.jpg',o:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/ffbf4aa1-0bf6-46fe-99a0-43a990698cc5.jpg'},JP_IMG={};
+function jpPreload(){for(const k in JP_URL){if(JP_IMG[k])continue;const im=new Image();im.decoding='async';im.onerror=()=>{if(im.src.indexOf('cloudfront')<0)im.src=JP_CDN[k]};im.src=JP_URL[k];JP_IMG[k]=im}}
 setTimeout(jpPreload,4000);
 function jpCine(prize,d,done){jpPreload();const useImg=['c','o'].every(k=>JP_IMG[k]&&JP_IMG[k].complete&&JP_IMG[k].naturalWidth>0);const big=prize==='jackpot',T=big?6.6:3.4,r=R,gold=Math.round(300+(r?r.t:0)*.6),calm=typeof optGet==='function'&&optGet('calm');
   const cv=document.createElement('canvas'),W=Math.min(420,Math.round(innerWidth*.86)),H=Math.round(W*1.18);cv.width=W*2;cv.height=H*2;cv.className='jpcv';cv.style.width=W+'px';cv.style.height=H+'px';
