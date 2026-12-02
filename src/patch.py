@@ -1,0 +1,331 @@
+import json, sys
+SRC = '/mnt/user-data/uploads/c2191559-gnome-survival-hull.html'
+OUT = '/home/claude/work/gnome-survival-art.html'
+html = open(SRC, encoding='utf-8').read()
+assets = json.load(open('/home/claude/work/assets.json'))
+assets2 = json.load(open('/home/claude/work2/assets2.json'))
+# 새 적 도감 시트(잘라낸 PNG)와 배경·타일(JPEG) — 그룹만 추가, 기존 그림은 그대로
+for g,f in (('foe3','/home/claude/art3/foe3.json'),('bg3','/home/claude/art3/bg3.json')):
+    assets2[g]={k:{'w':v['w'],'h':v['h'],'src':v['src']} for k,v in json.load(open(f)).items()}
+_a4=json.load(open('/home/claude/art4/art4.json'))
+for g in ('foe4','elite4','icon4','vfx4','scn4'):assets2[g]=_a4[g]
+assets2['bg3'].update(json.load(open('/home/claude/art4/bg4.json')))
+assets2['vfx5']=json.load(open('/home/claude/art5/art5.json'))['vfx5']
+assets2['bg3'].update(json.load(open('/home/claude/art6/hfbg.json')))
+assets2['hf']=json.load(open('/home/claude/art6/hf.json'))  # 새 고해상도 그림(기체·아이콘·보스·지휘관)
+import base64, glob, os
+AUD={'music':{},'sfx':{}}
+for f in sorted(glob.glob('/home/claude/work3/audio/music/*.ogg')): AUD['music'][os.path.basename(f)[:-4]]='data:audio/ogg;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+for f in sorted(glob.glob('/home/claude/work3/audio/sfx/*.ogg')): AUD['sfx'][os.path.basename(f)[:-4]]='data:audio/ogg;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+assert len(AUD['music'])==4 and len(AUD['sfx'])==84
+block9 = open('/home/claude/scripts/equip_block.js', encoding='utf-8').read()
+block8 = open('/home/claude/scripts/time_block.js', encoding='utf-8').read()
+block10 = open('/home/claude/scripts/view_block.js', encoding='utf-8').read()
+block11 = open('/home/claude/scripts/deck_block.js', encoding='utf-8').read()
+block12 = open('/home/claude/scripts/fix_block.js', encoding='utf-8').read()
+block13 = open('/home/claude/scripts/battle_block.js', encoding='utf-8').read()
+block14 = open('/home/claude/scripts/world_block.js', encoding='utf-8').read()
+block15 = open('/home/claude/scripts/tune_block.js', encoding='utf-8').read()
+block16 = open('/home/claude/scripts/zone_block.js', encoding='utf-8').read()
+block17 = open('/home/claude/scripts/event_block.js', encoding='utf-8').read()
+block18 = open('/home/claude/scripts/art4_block.js', encoding='utf-8').read()
+block19 = open('/home/claude/scripts/event2_block.js', encoding='utf-8').read()
+block20 = open('/home/claude/scripts/roundE_block.js', encoding='utf-8').read()
+block21 = open('/home/claude/scripts/modes_block.js', encoding='utf-8').read()
+block22 = open('/home/claude/scripts/roundF_block.js', encoding='utf-8').read()
+block23 = open('/home/claude/scripts/roundG_block.js', encoding='utf-8').read()
+block25 = open('/home/claude/scripts/roundI_block.js', encoding='utf-8').read()
+block26 = open('/home/claude/scripts/minigames_block.js', encoding='utf-8').read()
+block27 = open('/home/claude/scripts/roundJ_block.js', encoding='utf-8').read()
+block28 = open('/home/claude/scripts/roundK_block.js', encoding='utf-8').read()
+block29 = open('/home/claude/scripts/roundL_block.js', encoding='utf-8').read()
+block30 = open('/home/claude/scripts/roundM_block.js', encoding='utf-8').read()
+block31 = open('/home/claude/scripts/roundN_block.js', encoding='utf-8').read()
+block32 = open('/home/claude/scripts/roundO_block.js', encoding='utf-8').read()
+block33 = open('/home/claude/scripts/roundP_block.js', encoding='utf-8').read()
+block34 = open('/home/claude/scripts/roundQ_block.js', encoding='utf-8').read()
+block35 = open('/home/claude/scripts/roundR_block.js', encoding='utf-8').read()
+block36 = open('/home/claude/scripts/roundS_block.js', encoding='utf-8').read()
+block37 = open('/home/claude/scripts/roundT_block.js', encoding='utf-8').read()
+block38 = open('/home/claude/scripts/roundU_block.js', encoding='utf-8').read()
+block39 = open('/home/claude/scripts/roundV_block.js', encoding='utf-8').read()
+block24 = open('/home/claude/scripts/roundH_block.js', encoding='utf-8').read()
+block7 = open('/home/claude/scripts/gcoin_block.js', encoding='utf-8').read()
+block6 = open('/home/claude/scripts/gno_block.js', encoding='utf-8').read()
+block5 = open('/home/claude/scripts/mobile_block.js', encoding='utf-8').read()
+block4 = open('/home/claude/scripts/touch_block.js', encoding='utf-8').read()
+block3 = open('/home/claude/scripts/art3_block.js', encoding='utf-8').read()
+block2 = open('/home/claude/scripts/art2_block.js', encoding='utf-8').read()
+block = open('/home/claude/scripts/art_block.js', encoding='utf-8').read()
+
+def rep(old, new):
+    global html
+    n = html.count(old)
+    assert n == 1, (n, old[:80])
+    html = html.replace(old, new)
+
+# 1) 음악 버튼
+rep('<button id="sound"></button>', '<button id="sound"></button><button id="music"></button><button id="mobile"></button>')
+rep('</style><main>', '</style><style>'+open('/home/claude/scripts/mobile.css',encoding='utf-8').read()+'</style><main>')
+# 2) 에셋 내장 (게임 스크립트 앞)
+art = {k: ({'w': v['w'], 'h': v['h'], 'src': v['src']} if isinstance(v, dict) else v) for k, v in assets.items()}
+rep("<script>\n'use strict';", "<script>const ART=" + json.dumps(art) + ";const ART2=" + json.dumps(assets2) + ";const AUD=" + json.dumps(AUD) + ";</script><script>\n'use strict';")
+# 3) 언어 라벨
+rep("function lang(){$('sound')", "function lang(){musicLabel();mobileLabel();$('sound')")
+# 4) 카드 아이콘
+rep("function icon(i,ship=false){let color",
+    "function icon(i,ship=false){if(ship&&i===0)return artIcon('ship');if(!ship&&(i===0||i===6))return artIcon(i?'trident':'lance');{const h=icon2(i,ship);if(h)return h}let color")
+# 5) 출격 시 음악 처음부터 / 진입 시 연출 초기화
+rep("drill=training;const hp=", "drill=training;musicRewind();const hp=")
+rep("function enter(){mode='play';keys.clear();dirty=0;", "function enter(){mode='play';keys.clear();dirty=0;spears.length=0;chestSeq++;")
+# 6) 펄서 창 / 퀘이사 삼지창 발사체 연출 + 발사음 (탄도·피해 코드 그대로)
+rep("effect(p.x,p.y,3,col,'line',p.x+dx*960,p.y+dy*960);",
+    "effect(p.x,p.y,3,col,'line',p.x+dx*960,p.y+dy*960);launchSpear(p.x,p.y,a+off,!!ev);")
+rep("R.cd[i]=[.7,1.25,1.35][i]*(1-.09*R.lv[5])*(1-.06*R.lv[15]);sfx('fire')}",
+    "R.cd[i]=[.7,1.25,1.35][i]*(1-.09*R.lv[5])*(1-.06*R.lv[15]);weaponSfx(ev?i+6:i)||sfx(i===0?'pulsar':'fire')}")
+rep("ordnance(dt);tactical(dt);", "ordnance(dt);moveSpears(dt);tactical(dt);")
+# 7) 진화 성공음 (보물상자에서 실제 진화할 때만)
+rep("R.lv[w]=0;R.lv[e]=1;sfx('evolve');", "R.lv[w]=0;R.lv[e]=1;evoSfx(w,e)||sfx('evolution');")
+# 8) 보스 강공격 0.45초 전 경고음
+rep("let boss=r.foes.find(e=>e.b);if(boss&&(r.volley-=dt)<=0){",
+    "let boss=r.foes.find(e=>e.b);if(boss&&r.stage===0&&r.volley>.45&&r.volley-dt<=.45)sfx('bossWarn');if(boss&&(r.volley-=dt)<=0){")
+# 9) 첫 구역 배경
+old_bg = "let bg=['#101e36','#271b32','#12142d','#122c38','#321d22','#1e142c'][r.stage];c.fillStyle=bg;c.fillRect(0,0,W,H);for(let [x,y,k] of stars)dot(mod(x-ox*k*.35,W),mod(y-oy*k*.35,H),k,'#b2c9de');"
+rep(old_bg, "if(r.stage===0&&bgPat)paintBg(ox,oy);else{" + old_bg + "}")
+# 10) 기체
+old_ship = "c.save();c.translate(p.x,p.y);c.rotate(bearing()+Math.PI/2);dot(0,12,4+Math.sin(r.t*30)*1.5,'#7deefe');c.scale(.77,.77);c.translate(-22,-22);c.fillStyle=palette[r.ship];c.fill(new Path2D(shipPath[r.ship]));c.restore();"
+new_ship = ("drawSpears();c.save();c.translate(p.x,p.y);c.rotate(bearing()+Math.PI/2);if(r.ship===0&&artReady('ship')){dot(-5,20,3+Math.sin(r.t*30)*1.2,'#7deefe');dot(5,20,3+Math.sin(r.t*30+1)*1.2,'#7deefe');blit('ship')}else if(shipArt(r.ship)){dot(0,19,3+Math.sin(r.t*30)*1.2,'#7deefe');fitDraw(shipArt(r.ship),0,0,r.ship===21?56:42)}else{"
+            "dot(0,12,4+Math.sin(r.t*30)*1.5,'#7deefe');c.scale(.77,.77);c.translate(-22,-22);c.fillStyle=palette[r.ship];c.fill(new Path2D(shipPath[r.ship]))}c.restore();")
+rep(old_ship, new_ship)
+# 11) 일반 적 / 보스
+rep("for(let e of r.foes){let size=e.r*3;c.drawImage(sprite('enemy',e.b?5:e.m?4:e.skin<4?e.skin:e.skin+2),e.x-size/2,e.y-size/2,size,size);",
+    "for(let e of r.foes){let size=e.r*3;if(!drawFoeArt(e,p))c.drawImage(sprite('enemy',e.b?5:e.m?4:e.skin<4?e.skin:e.skin+2),e.x-size/2,e.y-size/2,size,size);")
+# 12) 창 연출 + 공격 예고 링을 큰 보스 그림 위에 다시 그림
+rep("4)}}plume();", "4)}}warningTop();plume();")
+# 13) 하단 장비 아이콘
+rep("c.strokeStyle=colors[i];c.lineWidth=3;c.stroke(new Path2D(paths[i]));c.restore();",
+    "if((i===0||i===6)&&artReady(i?'trident':'lance')){c.translate(22,22);c.rotate(Math.PI/4);c.scale(.9,.9);blit(i?'trident':'lance')}else if(iconArt(i))fitDraw(iconArt(i),22,22,40);else{c.strokeStyle=colors[i];c.lineWidth=3;c.stroke(new Path2D(paths[i]))}c.restore();")
+# 14) 매 프레임 음악 상태 동기화
+rep("if(R&&mode!=='home')draw();requestAnimationFrame(frame)}", "if(R&&mode!=='home'){draw();drawJoy()}musicSync();mobileSync();requestAnimationFrame(frame)}")
+# 14b) 기존 sfx(k) 확장: 같은 음소거·빈도 제한 뒤 새 소리로 분기
+rep("if(t-(audioTime[k]??-1)<(k==='fire'?.15:.09))return;audioTime[k]=t;",
+    "if(t-(audioTime[k]??-1)<(k==='fire'?.15:k==='pulsar'?.11:k==='bossWarn'?.5:.09))return;audioTime[k]=t;if(sfxArt(k,t))return;")
+# 14c) 소리 버튼이 음악도 즉시 따르게
+rep("$('sound').onclick=()=>{P.mute=!P.mute;save();lang();sfx('pick')};","$('sound').onclick=()=>{P.mute=!P.mute;save();lang();sfx('pick');musicSync()};")
+# 16) 2차 그림: 전리품·지도 보급·상자·진화 가능 표시
+rep("c.drawImage(sprite('item',v.k),v.x-sz/2,v.y-sz/2+bob,sz,sz)","drawLoot(v.k,v.x-sz/2,v.y-sz/2+bob,sz)")
+rep("c.drawImage(sprite('item',i),x,H-26,23,23)","drawLoot(i,x,H-26,23)")
+rep("c.drawImage(sprite('item',5),x-17,y-17,34,34)","drawLoot(5,x-17,y-17,34)")
+rep("c.fillRect(0,0,44,44);c.strokeStyle=colors[s.id];c.lineWidth=3;c.stroke(new Path2D(paths[s.id]));c.restore()",
+    "c.fillRect(0,0,44,44);{const cv=iconArt(s.id)||(s.id===0?ART_IMG.lance:s.id===6?ART_IMG.trident:null);if(cv)fitDraw(cv,22,22,40);else{c.strokeStyle=colors[s.id];c.lineWidth=3;c.stroke(new Path2D(paths[s.id]))}}c.restore()")
+rep("function draw(){let r=R,p=r.p,ox=p.x-W/2,oy=p.y-H/2;","function draw(){let r=R,p=r.p,ox=p.x-W/2,oy=p.y-H/2;{const was=evoReadyNow;evoReadyNow=eligible().length>0;if(evoReadyNow&&!was&&mode==='play')play('Evolution_Ready',.45,1)}")
+rep("Choose an evolution or take one mystery reward instead.'));","Choose an evolution or take one mystery reward instead.'));chestPic(d,chestEligible().length>0);")
+# 17) 오디오 팩 효과음 연결 (그래픽·판정 불변)
+rep("r.cd[j]=[.95,1.1,.52,1.3,.85,.95][j-3]*(1-.09*r.lv[5])*(1-.06*r.lv[15]);sfx('fire')}","r.cd[j]=[.95,1.1,.52,1.3,.85,.95][j-3]*(1-.09*r.lv[5])*(1-.06*r.lv[15]);weaponSfx(ev?EVO[j]:WPN[j])||sfx('fire')}")
+rep("r.cd[j]=[.25,.85,.65,1.05][j-9]*(1-.04*r.lv[5]);sfx('fire')}","r.cd[j]=[.25,.85,.65,1.05][j-9]*(1-.04*r.lv[5]);weaponSfx(ev?i+4:i)||sfx('fire')}")
+rep("function openBox(){","function openBox(){play('Chest_Open',.45,.3);")
+rep("function drop(x,y,k){","function drop(x,y,k){if(k===5)play('Chest_Appear',.4,.3);")
+rep("endChest(msg)}function openBox(){","if(kind!=='gold')play('Rare_Reward',.45,.3);endChest(msg)}function openBox(){")
+rep("close();mode='play';sfx('pick');stamp();ui()}","close();mode='play';play('Weapon_Level_Up',.4,.1)||sfx('pick');stamp();ui()}")
+rep("R.until=R.t+3;sfx('pick');stamp()","R.until=R.t+3;play('Weapon_Level_Up',.4,.1)||sfx('pick');stamp()")
+rep("e.hp-=n;e.flash=.14;","e.hp-=n;e.flash=.14;play('Damage_Impact',.07,.07);")
+rep("r.foes.splice(j,1);r.kills++;","r.foes.splice(j,1);r.kills++;play('Enemy_Death',.1,.07);")
+rep("function spawn3(type=0){","function spawn3(type=0){if(type===1||type===3)play('Enemy_Spawn',.35,.5);if(type===2||type===4)play('Boss_Alert',.55,1);")
+rep("if(e.legend){if(e.role==='hole')","if(e.legend){play('Boss_Death',.6,1);if(e.role==='hole')")
+rep("if(e.b){r.bossDown=true;","if(e.b){play('Boss_Death',.6,1);r.bossDown=true;")
+# 18) 난이도 곡선: 초반 완화, 시간에 따라 점점 강해짐 (끝 무렵은 원본과 비슷)
+rep("R.nextMini=training?18:90;","R.nextMini=training?30:180;")
+rep("j<(training?16:42)","j<(training?6:10)")
+rep("let cap=(drill?70:140)+Math.floor(340*Math.sqrt(f))+v[3]*15;for(let i=0;i<(drill?4:9)+Math.floor(18*Math.sqrt(f))+v[3]&&r.foes.length<cap;i++)spawn3();r.spawn=r.boss?.68:.57-.27*f",
+    "let cap=(drill?32:45)+Math.floor(435*Math.pow(f,1.15))+v[3]*15;for(let i=0;i<(drill?3:5)+Math.floor(21*f)+v[3]&&r.foes.length<cap;i++)spawn3();r.spawn=r.boss?.68:.85-.55*Math.sqrt(f)")
+rep("52+rand(32)+r.stage*4+80*f","46+rand(24)+r.stage*4+90*f")
+rep("e.hp*=cfg[0]*(1+Math.min(1,r.t/180)*.8+f);","e.hp*=cfg[0]*(1+1.8*f);")
+rep("let t=Math.min(1,r.t/(drill?18:180)),gear=","let t=f,gear=")
+rep("roll<.12?'runner':roll<.19?'bomb':roll<.27?'ember':roll<.32?'mage':roll<.42?'plate':'swarm'",
+    "roll<.12&&f>.04?'runner':roll<.19&&f>.08?'bomb':roll<.27&&f>.12?'ember':roll<.32&&f>.18?'mage':roll<.42&&f>.25?'plate':'swarm'")
+# 19) 모바일 조이스틱 입력 (아날로그 방향, 놓으면 기수 유지)
+rep(",l=Math.hypot(dx,dy)||1,s=spd(r.ship)",",jj=(joy.on&&joy.m>8)?(dx=joy.x,dy=joy.y):0,l=Math.hypot(dx,dy)||1,s=spd(r.ship)")
+# 20) Gno 판정 모드: 보물상자 선택지에 실제 CanEvolve() 응답 반영 (펄서 조합만)
+rep("function chestMenu(){mode='chest';R.chest=true;","function chestMenu(){mode='chest';R.chest=true;if(gnoApplies()&&gq.chest!==chestSeq)gnoStart();")
+rep("for(let [w,a,e] of eligible())card(d,e,","for(let [w,a,e] of chestEligible())card(d,e,")
+rep("if(!R.chest||!eligible().some(f=>f[0]===w&&f[1]===a))return;","if(!R.chest||!chestEligible().some(f=>f[0]===w&&f[1]===a))return;")
+rep("button(d,L('무작위 보상 받기','Take mystery reward'),randomReward);stamp()}","button(d,L('무작위 보상 받기','Take mystery reward'),randomReward);gnoChestUI(d);stamp()}")
+rep("if(eligible().length)chestMenu();else randomReward()}","if(chestNeedsMenu())chestMenu();else randomReward()}")
+rep("function endChest(msg){R.chest=false;","function endChest(msg){chestSeq++;if(gq.abort)gq.abort();R.chest=false;")
+rep("()=>launch(true));}","()=>launch(true));gcoinPanel();}")
+# 21) 모바일 v2: 노치 영역 사용 허용(확대는 막지 않음), 모바일 모드에선 캔버스 끌기 조작 끔(오른쪽 방향키만)
+rep('<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">')
+# 22) G 코인·게스트 보관함·계정 상점·프리즘 금고선·긴급 재출격권
+rep("function collect(k){let r=R,p=r.p;r.stats[k]++;","function collect(k){if(k===7){gcoinPick();return}if(k===8){chickenPick();return}if(k===9){zapStart();return}let r=R,p=r.p;r.stats[k]++;")
+rep("drop(e.x,e.y,lootRoll(z));","drop(e.x,e.y,lootRoll(z));rareDrop(e);")
+rep("if(!drill)P.minis++;drop(e.x,e.y,5)}","if(!drill)P.minis++;drop(e.x,e.y,5);gDrops(e)}")
+rep("if(e.b){play('Boss_Death',.6,1);r.bossDown=true;","if(e.b){play('Boss_Death',.6,1);gDrops(e,true);r.bossDown=true;")
+rep("c.fillText(L('획득 골드 ','Run gold ')+r.earned,W-10,27);","c.fillText(L('획득 골드 ₿ ','Run gold ₿ ')+r.earned,W-10,27);c.fillStyle='#4ff0d0';c.fillText('G '+(r.gRun||0),W-10,43);if(r.zap>r.t){c.fillStyle='#bfe8ff';c.fillText('⚡ '+Math.ceil(r.zap-r.t)+'s',W-10,59)}")
+rep("+(unlocked?' · '+L('다음 성계 개방!','Next sector unlocked!'):''));","+(unlocked?' · '+L('다음 성계 개방!','Next sector unlocked!'):''));resultExtra(d);")
+rep("function finish(win){mode='end';","function finish(win){if(!win&&reviveOffer())return;mode='end';")
+rep("function tally(){if(!drill){","function tally(){if(!drill&&!R.revived){bestSet(R.t);if(0)")
+rep("if(!drill){P.best[R.stage]=Math.max(P.best[R.stage],R.t);","if(!drill){if(!R.revived)bestSet(R.t);")
+rep("function launch(training){","function launch(training){if(P.ship===VAULT&&!vaultOwned()){P.ship=0;save()}")
+rep("R.nextMini=training?30:180;","R.nextMini=training?30:180;R.dur=training?90:CAMPAIGN;R.runId='run-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);")
+rep("function requirement(i){let a=(ok,ko,en)=>[ok,L(ko,en)];","function requirement(i){let a=(ok,ko,en)=>[ok,L(ko,en)];if(i===VAULT)return a(vaultOwned(),'계정 구매 기체 · 눌러서 미리보기','Account hull · tap to preview');")
+rep("()=>{if(!ok){if(!pay||P.cash<pay)return;","()=>{if(!ok&&i===VAULT){vaultPreview();return}if(!ok){if(!pay||P.cash<pay)return;")
+rep("b.disabled=!ok&&(!pay||P.cash<pay)","b.disabled=!ok&&i!==VAULT&&(!pay||P.cash<pay)")
+rep("spd=i=>i===20?260:","spd=i=>i===21?205:i===20?260:")
+rep("!ok(q.ship,0,20)","!ok(q.ship,0,21)")
+rep("!ok(r.ship,0,20)","!ok(r.ship,0,21)")
+rep("let q=unpack(await f.files[0].text());","let q=unpack(await f.files[0].text());q.gGuest=Number.isInteger(q.gGuest)&&q.gGuest>=0&&q.gGuest<1e7?q.gGuest:0;")
+rep("L('정비 상점','Refit shop')+' · '+P.cash+' G'","L('정비 상점','Refit shop')+' · '+P.cash+' ₿'")
+rep("price+' G'","price+' ₿'")
+rep("msg='+18 G'","msg='+18 ₿'")
+rep("L('₿ 파편: 경험치 1 · G 코어: 경험치 3. 실제 토큰이 아닙니다.','₿ shard: 1 XP · G core: 3 XP. Fictional pickups, not tokens.')",
+    "L('파란 결정(비트 파편): 경험치 1 · 보라 G 코어: 경험치 3 · 금색 ₿ 동전: 골드 — 게임 내 재화이며 실제 비트코인이 아닙니다 · 청록 G 코인: 게임 포인트(별도 잔액)','Blue crystal (bit shard): 1 XP · purple G core: 3 XP · gold ₿ coin: gold — an in-game currency, not real Bitcoin · teal G coin: game points (separate balance)')")
+rep("L('본편 · 30분 + 연장','Campaign · 30 min + OT')","L('▶ 게스트로 출격 · 본편','▶ Sortie as guest · campaign')")
+# 23) 20분 본편 · 일시정지 재개 · 설계도 안내
+rep("let f=Math.min(1,r.t/(drill?90:1800)),b=type===2","let f=prog(r.t),b=type===2")
+rep("const dur=drill?90:1800,f=Math.min(1,r.t/dur)","const dur=drill?90:runDur(),f=prog(r.t)")
+rep("let r=R,f=Math.min(1,r.t/(drill?90:1800));if(f<.12)return;","let r=R,f=prog(r.t);if(f<.12)return;")
+rep("roll=Math.random(),f=Math.min(1,r.t/(drill?90:1800));","roll=Math.random(),f=prog(r.t);")
+rep("${clock(drill?108:1980)}","${clock(drill?108:endT())}")
+rep("if(!r.hole&&r.t>=(drill?108:1980)){","if(!r.hole&&r.t>=(drill?108:holeT())){")
+rep("if(!r.boss&&r.t>=dur){","if(!r.boss&&r.t>=(drill?dur:bossT())){")
+rep("L('선택 성계 최고 생존 ','Sector best ')+clock(P.best[P.stage])+","L('본편: 15:00 최종 보스 격파 = 성계 클리어 · 계속 전투 시 20:00 종말 특이점 · 23:00 / 25:00 증원 · 26:00 행성 붕괴 — ','Campaign: 15:00 final boss = sector clear · keep fighting: 20:00 terminal singularity · 23:00 / 25:00 reinforcements · 26:00 planet breakup — ')+L('선택 성계 최고 생존 (20분 본편) ','Sector best (20-min) ')+clock(bestNew(P.stage))+(P.best[P.stage]?L(' · 이전 30분 본편 기록 ',' · old 30-min record ')+clock(P.best[P.stage]):'')+")
+rep("a(P.best[0]>=120,","a(bestAny(0)>=120,")
+rep("a(P.best[1]>=300,","a(bestAny(1)>=300,")
+rep("a(P.best[3]>=600,","a(bestAny(3)>=600,")
+rep("let q=unpack(await f.files[0].text());","let q=unpack(await f.files[0].text());if(!(Array.isArray(q.best20)&&q.best20.length===6&&q.best20.every(x=>Number.isFinite(x)&&x>=0)))q.best20=[0,0,0,0,0,0];")
+rep("button(d,L('계속','Continue'),()=>{close();mode='play'});","button(d,L('▶ 계속하기','▶ Continue'),()=>{close();resumePlay()},'go');pauseExtras(d);")
+rep("button(d,L('돌아가기 [B]','Return [B]'),guide);","blueprintNote(d);button(d,L('돌아가기 [B]','Return [B]'),guide);")
+# 24) 장비 선택·교체 (보물상자 = 레벨업 카드 방식, 슬롯 가득 시 같은 종류만 교체)
+rep("function pick(i){if(!R.choice||!valid()[i])return;","function pickOld(i){if(!R.choice||!valid()[i])return;")
+rep("let v=valid();if(!R.offers){let pool=v.flatMap((ok,i)=>ok?[i]:[]);","const cands=equipCands('draft');if(R.offers&&!R.offers.every(i=>cands.some(c=>c.i===i)))R.offers=null;if(!R.offers){let pool=cands.map(c=>c.i);")
+rep("for(let i of R.offers)card(stack,i,nm(names[i])+' Lv'+(R.lv[i]+1),(isAcc(i)?L('액세서리','Accessory'):L('무기','Weapon'))+' · '+nm(desc[i]),()=>pick(i));","for(let i of R.offers)equipCard(stack,i,()=>pick(i));")
+rep("r.t>=r.xpReady&&valid().some(Boolean)","r.t>=r.xpReady&&equipCands('draft').length>0")
+rep("function xpAdd(n){let r=R;if(!valid().some(Boolean)){r.xp=0;return}","function xpAdd(n){let r=R;if(!equipCands('draft').length){r.xp=0;return}")
+rep("let v=valid('loot'),pools=[WPN.concat(EVO).filter(i=>v[i]),ACC.filter(i=>v[i])],opts=['gold','level'];if(pools[0].length)opts.push('weapon');if(pools[1].length)opts.push('acc');let kind=opts[Math.floor(rand(opts.length))],msg;",
+    "let opts=['gold','level'];if(equipCands('loot').length)opts.push('equip','equip');let kind=opts[Math.floor(rand(opts.length))],msg;if(kind==='equip'){R.chestOffers=null;chestEquip();return}")
+rep("function chestMenu(){mode='chest';R.chest=true;","function chestMenu(){if(R&&R.chestOffers&&R.chestOffers.length){chestEquip();return}mode='chest';R.chest=true;")
+# 25) 20분 본편 마무리: 특이점 체력 · 중간보스 간격 · 진화 보급 상자
+rep("if(type>=3){e.legend=true;e.hp=type===4?16000:1700;","if(type>=3){e.legend=true;e.hp=type===4?(!drill&&runDur()===CAMPAIGN?HOLE_HP:16000):1700;")
+rep("r.nextMini+=drill?26:150","r.nextMini+=drill?26:(runDur()===CAMPAIGN?120:150)")
+rep("function timeline(dt){let r=R,p=r.p;","function timeline(dt){evoSupply();holeWaves();zapTick(dt);let r=R,p=r.p;")
+# 26) 종말 특이점 3단계 · 라이트닝
+rep("if(e.role==='hole'){if(!drill){P.blackKill=true;","if(e.role==='hole'){if(holesAlive(r,e)){warn(`특이점 격파 · 남은 특이점 ${holesAlive(r,e)}`,`Singularity down · ${holesAlive(r,e)} left`);continue}if(C20()&&!r.bossDown){warn('특이점 격파 · 15분 최종 보스를 쓰러뜨리면 승리','Singularity down · defeat the final boss to win');continue}if(!drill){P.blackKill=true;")
+rep("warn('보스 격파 · 연장전 계속 / P로 귀환','Boss defeated · overtime continues / P to extract');continue}","if(C20()){if(r.hole&&!holesAlive(r,e)){winNow();return}warn(r.hole?'최종 보스 격파 · 남은 종말 특이점을 격파하세요':'최종 보스 격파 · 20:00 종말 특이점 출현 대기',r.hole?'Final boss down · destroy the remaining singularities':'Final boss down · terminal singularity at 20:00')}else warn('보스 격파 · 연장전 계속 / P로 귀환','Boss defeated · overtime continues / P to extract');continue}")
+rep("if(R.bossDown)button(d,L('승리 귀환','Extract victory'),","if(R.bossDown&&!C20())button(d,L('승리 귀환','Extract victory'),")
+rep("let count=e.role==='hole'?13:","let count=e.role==='hole'?(e.superHole?30:13):")
+rep("e.shot=count>=6?1.6:","e.shot=e.superHole?.55:count>=6?1.6:")
+rep("if(e.role==='hole'&&d<220){p.x-=Math.cos(a)*dt*49;p.y-=Math.sin(a)*dt*49}","if(e.role==='hole'&&d<(e.superHole?560:220)){const pull=e.superHole?165:49;p.x-=Math.cos(a)*dt*pull;p.y-=Math.sin(a)*dt*pull}")
+rep("rareDrop(e);","rareDrop(e);zapDrop(e);")
+# 27) 전투 카메라 확대 · 화면 밖 위협 표시 · 모바일 HUD
+rep("function draw(){let r=R,p=r.p,ox=p.x-W/2,oy=p.y-H/2;","function draw(){let r=R,p=r.p,ox=p.x-W/2,oy=p.y-H/2;viewBegin();")
+rep("c.globalAlpha=1;c.restore();c.fillStyle='#07152bd9';","c.globalAlpha=1;c.restore();viewEnd();c.fillStyle='#07152bd9';")
+rep("c.fillText(r.notice,W/2,34)}}","c.fillText(r.notice,W/2,noticeY())}hudMobile()}")
+# 28) 정박 감시자: 비슷한 구역(반경 260) 안 전투 시간 120초 · 구역을 벗어나면 새 위치에서 다시 · 일시정지/상자/설계도 시간은 제외(전투 중에만 timeline 실행)
+rep("if(!r.anchor||distance(p,r.anchor)>160){r.anchor={x:p.x,y:p.y};r.idle=0}else r.idle+=dt;if(r.idle>=300&&","if(!r.anchor||distance(p,r.anchor)>260){r.anchor={x:p.x,y:p.y};r.idle=0}else r.idle+=dt;if(r.idle>=120&&")
+# 29) 회수 블랙홀 드롭·효과, 진화 준비 표식, G 표기, 골드 표기(CR 제거), 보라 아이템 이름
+rep("timeline(dt){evoSupply();holeWaves();zapTick(dt);","timeline(dt){evoSupply();holeWaves();zapTick(dt);vacTick(dt);")
+rep("rareDrop(e);zapDrop(e);","rareDrop(e);zapDrop(e);vacDrop(e);")
+rep("c.fillText(r.notice,W/2,noticeY())}hudMobile()}","c.fillText(r.notice,W/2,noticeY())}evoBadge();hudMobile();alertBanner()}")
+rep("c.fillText('G '+(r.gRun||0),W-10,43)","c.fillText('G +'+fmtG(r.gRunU||(r.gRun||0)*G_COIN_U).replace(' G',''),W-10,43)")
+rep("`${costHull[i]} CR`","`${costHull[i]} ₿`")
+rep("보라 G 코어: 경험치 3","보라 경험 코어: 경험치 3")
+rep("purple G core: 3 XP","violet XP core: 3 XP")
+rep("q.gGuest=Number.isInteger(q.gGuest)&&q.gGuest>=0&&q.gGuest<1e7?q.gGuest:0;","q.gGuest=Number.isInteger(q.gGuest)&&q.gGuest>=0&&q.gGuest<1e7?q.gGuest:0;q.gLocalU=Number.isInteger(q.gLocalU)&&q.gLocalU>=0&&q.gLocalU<1e13?q.gLocalU:0;")
+# 30) 피해 판정 안전장치·피해 기록 / 보스 처치 = 클리어 / 26:00 행성 붕괴 / 보스전 / 신규 적 / 무기 범위 성장 / 진화 보급
+rep("function step(dt){let r=R,p=r.p;r.t+=dt;","function step(dt){if(!(dt>=0))dt=0;dt=Math.min(dt,.06);let r=R,p=r.p;r.t+=dt;")
+rep("timeline(dt){evoSupply();holeWaves();zapTick(dt);vacTick(dt);","timeline(dt){evoSupply();holeWaves();zapTick(dt);vacTick(dt);battleTick(dt);")
+rep("sfx('hurt');p.hp=Math.max(0,p.hp-12);p.inv=1.35+.12*v[12]+.3*r.lv[17];","sfx('hurt');p.hp=Math.max(0,p.hp-12);p.inv=1.35+.12*(r.mods[12]||0)+.3*(r.lv[17]||0);dmgLog(absorbed?L('탄환','Bullet'):L('접촉','Contact'),12);")
+rep("r.p.hp=Math.max(0,r.p.hp-24);r.p.inv=1.35;sfx('hurt')","r.p.hp=Math.max(0,r.p.hp-24);r.p.inv=1.35;sfx('hurt');dmgLog(L('지면 폭발','Ground blast'),24)")
+rep("p.hp=Math.max(0,p.hp-24);p.inv=1.2}","p.hp=Math.max(0,p.hp-24);p.inv=1.2;dmgLog(L('자폭','Bomber'),24)}")
+rep("if(k===2)p.hp=Math.min(p.max,p.hp+40+8*modv(10));","if(k===2){const h0=p.hp;p.hp=Math.min(p.max,p.hp+40+8*modv(10));healLog(L('수리 캡슐','Repair'),p.hp-h0)}")
+rep("if(k===3)p.inv=Math.max(p.inv,6);","if(k===3){p.inv=Math.max(p.inv,6);diag(L('보호막 6초','Shield 6 s'))}")
+rep("pauseExtras(d);if(R.bossDown&&!C20())","pauseExtras(d);pauseClear(d);pauseDiag(d);if(R.bossDown&&!C20())")
+rep("function finish(win){if(!win&&reviveOffer())return;mode='end';","function finish(win){if(!win&&reviveOffer())return;R.ended=true;mode='end';")
+rep("if(win){P.cash+=15*modv(19);P.wins++;","if(win&&!R.clearPaid){R.clearPaid=true;P.cash+=15*modv(19);P.wins++;")
+rep("let d=modal(win?L('심연 포식자 격파','Rift devourer defeated'):L('기체 신호 소실','Flight signal lost'),","let d=modal(endTitle(win),")
+rep("if(C20()){if(r.hole&&!holesAlive(r,e)){winNow();return}warn(r.hole?'최종 보스 격파 · 남은 종말 특이점을 격파하세요':'최종 보스 격파 · 20:00 종말 특이점 출현 대기',r.hole?'Final boss down · destroy the remaining singularities':'Final boss down · terminal singularity at 20:00')}","if(C20()){if(r.hole&&!holesAlive(r,e)){winNow();return}if(!r.cleared)stageClear();continue}")
+rep("let cap=(drill?32:45)+Math.floor(435*Math.pow(f,1.15))+v[3]*15;for(let i=0;i<(drill?3:5)+Math.floor(21*f)+v[3]&&r.foes.length<cap;i++)spawn3();r.spawn=r.boss?.68:.85-.55*Math.sqrt(f)}","const bf=!drill&&r.bossWarned&&!r.bossDown;let cap=bf?10:(drill?32:45)+Math.floor(435*Math.pow(f,1.15))+(r.mods[3]||0)*15;for(let i=0;i<(bf?1:(drill?3:5)+Math.floor(21*f)+(r.mods[3]||0))&&r.foes.length<cap;i++)spawn3();r.spawn=bf?2.2:r.boss?.68:.85-.55*Math.sqrt(f)}")
+rep("effect(p.x,p.y,3,col,'line',p.x+dx*960,p.y+dy*960);launchSpear(p.x,p.y,a+off,!!ev);for(let e of R.foes){let x=e.x-p.x,y=e.y-p.y;if(x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)<e.r+3)hit(e,pow*2)}","const bw=beamW(v,ev);effect(p.x,p.y,bw,col,ev?'evoline':'line',p.x+dx*960,p.y+dy*960);launchSpear(p.x,p.y,a+off,!!ev);for(let e of R.foes){let x=e.x-p.x,y=e.y-p.y;if(x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)<e.r+bw)hit(e,pow*2)}")
+rep("const cy=aim.y,rad=ev?94:61;effect(cx,cy,rad,col);","const cy=aim.y,rad=wellR(v,ev);effect(cx,cy,rad,col,ev?'evoring':'ring');")
+rep("let rad=(ev?120:72)+v*3,center=ahead(rad);effect(center.x,center.y,rad,col);","let rad=novaR(v,ev),center=ahead(rad);effect(center.x,center.y,rad,col,ev?'evoring':'ring');")
+rep("beam(p,{x:p.x+dx*680,y:p.y+dy*680});for(let t of a){let x=t.x-p.x,y=t.y-p.y;if(x*dx+y*dy>0&&Math.abs(x*dy-y*dx)<(ev?29:16))hit(t,dmg*1.8)}","const hw=harpoonW(v,ev);effect(p.x,p.y,hw,col,ev?'evoline':'line',p.x+dx*680,p.y+dy*680);for(let t of a){let x=t.x-p.x,y=t.y-p.y;if(x*dx+y*dy>0&&Math.abs(x*dy-y*dx)<hw+t.r*.5)hit(t,dmg*1.8)}")
+rep("x=p.x+Math.cos(ang)*79,y=p.y+Math.sin(ang)*79;effect(x,y,42,col);for(let e of a)if(Math.hypot(e.x-x,e.y-y)<48)hit(e,dmg)","x=p.x+Math.cos(ang)*79,y=p.y+Math.sin(ang)*79,sr=sickleR(v);effect(x,y,sr,col,ev?'evoring':'ring');for(let e of a)if(Math.hypot(e.x-x,e.y-y)<sr+e.r*.5)hit(e,dmg)")
+rep("n=ahead(88);effect(n.x,n.y,ev?110:64,col);for(let e of a)if(distance(e,n)<(ev?110:64)){hit(e,dmg);e.slow=2}","n=ahead(88);const cr=cryoR(v,ev);effect(n.x,n.y,cr,col,ev?'evoring':'ring');for(let e of a)if(distance(e,n)<cr){hit(e,dmg);e.slow=2}")
+rep("let ang=bearing(),rad=ev?245:160;for(let k=-2;k<=2;k++)beam(p,{x:p.x+rad*Math.cos(ang+k*.2),y:p.y+rad*Math.sin(ang+k*.2)});for(let e of a)if(distance(e,p)<rad&&Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-ang)>.65)hit(e,dmg*1.4)","let ang=bearing(),sc=scatter(v,ev),rad=sc.rad,half=Math.acos(sc.cos),nb=ev?7:5;for(let k=0;k<nb;k++){const o=-half+2*half*k/(nb-1);effect(p.x,p.y,ev?6:3,col,ev?'evoline':'line',p.x+rad*Math.cos(ang+o),p.y+rad*Math.sin(ang+o))}for(let e of a)if(distance(e,p)<rad+e.r&&Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-ang)>sc.cos)hit(e,dmg*1.4)")
+rep("for(let v of r.fx){let f=cl(v.life/.3,0,1);c.save();","for(let v of r.fx){if(evoFx(v))continue;let f=cl(v.life/.3,0,1);c.save();")
+rep("c.lineWidth=[13,5,1.4][j];","c.lineWidth=v.kind==='line'?[Math.max(13,v.r*2+8),Math.max(5,v.r+2),Math.max(1.4,v.r*.35)][j]:[13,5,1.4][j];")
+rep("warningArt();paintSites();","warningArt();nkWarn();bossTele();paintSites();")
+rep("if(r.stage===0&&bgPat)paintBg(ox,oy);else{","if((r.stage===0&&bgPat)||hasBgSet(r))paintBg(ox,oy);else{")
+rep("let speed=e.s*(e.slow>0?.45:1)*act(e,d,dt)*(1-.02*v[17]);e.x+=(p.x-e.x)/d*speed*dt;e.y+=(p.y-e.y)/d*speed*dt;","let speed=e.s*(e.slow>0?.45:1)*act(e,d,dt)*(1-.02*(r.mods[17]||0));const tg=steer(e,p,d),td=Math.hypot(tg.x-e.x,tg.y-e.y)||1;e.x+=(tg.x-e.x)/td*speed*dt;e.y+=(tg.y-e.y)/td*speed*dt;")
+rep("c.stroke()}c.restore()}drawSpears();","c.stroke()}c.restore()}warnTop();drawSpears();")
+rep("if(e.m){r.miniCount++;if(!drill)P.minis++;drop(e.x,e.y,5);gDrops(e)}","if(e.m){r.miniCount++;if(!drill&&!e.escort)P.minis++;if(!e.escort||!r.escortChest){drop(e.x,e.y,5);if(e.escort)r.escortChest=1}if(!e.escort)gDrops(e)}")
+rep("if(!R.offers){let pool=cands.map(c=>c.i);R.offers=[];while(pool.length&&R.offers.length<4)R.offers.push(pool.splice(Math.floor(rand(pool.length)),1)[0])}","if(!R.offers){R.offers=draftOffers(cands)}")
+rep("if(!R.lv[i]&&isAcc(i)){R.xp=0;R.xpReady=R.t+(drill?3:12)}","if(!R.lv[i]&&isAcc(i)){R.xpReady=Math.max(R.xpReady||0,R.t+(drill?3:5))}")
+rep("if(isAcc(i))return source!=='draft'&&a<5;","if(isAcc(i))return a<5&&(source!=='draft'||formula.some(([w,ac,e])=>ac===i&&R.lv[w]>0&&!R.lv[e]));")
+
+# 16) 위협도·진화 규칙 개편 (tune_block)
+rep("let absorbed=absorb();if(p.hp>0&&p.inv<=0&&(r.foes.some(e=>distance(p,e)<e.r+8)||absorbed)){sfx('hurt');p.hp=Math.max(0,p.hp-12);p.inv=1.35+.12*(r.mods[12]||0)+.3*(r.lv[17]||0);dmgLog(absorbed?L('탄환','Bullet'):L('접촉','Contact'),12);if(!p.hp&&!revive()){tally();finish(false);return}}",
+    "let absorbed=absorb();if(p.hp>0&&p.inv<=0){const tc=absorbed?null:r.foes.find(e=>!e.carrier&&distance(p,e)<e.r+8);if(tc||absorbed){const dn=foeDmg(absorbed?'bullet':'contact',absorbed||tc);sfx('hurt');p.hp=Math.max(0,p.hp-dn);p.inv=hitInv();dmgLog(absorbed?L('탄환','Bullet'):L('접촉','Contact'),dn);if(!p.hp&&!revive()){tally();finish(false);return}}}")
+rep("p.hp=Math.max(0,p.hp-24);p.inv=1.2;dmgLog(L('자폭','Bomber'),24)","{const dn=foeDmg('bomb');p.hp=Math.max(0,p.hp-dn);p.inv=hitInv();dmgLog(L('자폭','Bomber'),dn)}")
+rep("r.p.hp=Math.max(0,r.p.hp-24);r.p.inv=1.35;sfx('hurt');dmgLog(L('지면 폭발','Ground blast'),24)","{const dn=foeDmg('mark');r.p.hp=Math.max(0,r.p.hp-dn);r.p.inv=hitInv();sfx('hurt');dmgLog(L('지면 폭발','Ground blast'),dn)}")
+rep("e.role==='warden'?6:","e.role==='warden'?10:")
+rep("e.shot=e.superHole?.55:count>=6?1.6:","e.shot=e.superHole?.55:e.role==='warden'?1.25:count>=6?1.6:")
+rep("const maxLv=i=>isAcc(i)?8:10;","const maxLv=i=>EVO.includes(i)?5:isAcc(i)?5:8;")
+rep("R.lv[w]===10&&(a===-1||R.lv[a]===8)","R.lv[w]>=maxLv(w)&&(a===-1||R.lv[a]>=maxLv(a))")
+rep("k===0?'Lv10':a===PHX?'Lv8 · ≥1♥':'Lv8'","k===0?'Lv8':a===PHX?'Lv5 · ≥1♥':'Lv5'")
+rep("무기 Lv10 + 액세서리 Lv8. 보물상자를 열고 직접 선택하세요.","무기 Lv8 + 액세서리 Lv5. 보물상자를 열고 직접 선택하세요. 진화 무기는 Lv5까지, 버릴 수 없습니다.")
+rep("Weapon Lv10 + accessory Lv8.","Weapon Lv8 + accessory Lv5. Evolved weapons go to Lv5 and cannot be dropped.")
+rep("기체 전용 · Lv10 단독 진화","기체 전용 · Lv8 단독 진화")
+rep("Hull exclusive · solo evolution at Lv10","Hull exclusive · solo evolution at Lv8")
+rep("play('Damage_Impact',.07,.07)","play('Damage_Impact',.04,.07)")
+rep("if(r.xp>=needs()&&r.t>=r.xpReady&&equipCands('draft').length>0)","if(r.xp>=needs()&&r.t>=r.xpReady)")
+rep("Array.from({length:3},()=>pool.splice","Array.from({length:Math.min(5,pool.length)},()=>pool.splice")
+# 17) 정박 구역 위험 지대 (zone_block)
+rep("if(!r.anchor||distance(p,r.anchor)>260){r.anchor={x:p.x,y:p.y};r.idle=0}else r.idle+=dt;if(r.idle>=120&&!r.foes.some(e=>e.role==='warden')){spawn3(3);r.idle=0;warn('정박 감시자 접근','Anchor warden inbound')}","zoneTick(dt);")
+# 18) 장갑 판금(36번 액세서리): 레벨업 후보 허용 · 세이브 가져오기에서 장비 배열 36/37칸 모두 허용 · 흡수 코어 레벨 검증
+rep("if(i>=28)return false;if(isAcc(i))return a<5&&(source!=='draft'||formula.some(","if(i>=28&&i!==36)return false;if(isAcc(i))return a<5&&(source!=='draft'||i===36||formula.some(")
+rep("!ints(r.lv,36,10)","!(Array.isArray(r.lv)&&r.lv.length>=36&&r.lv.length<=60&&r.lv.every(n=>Number.isInteger(n)&&n>=0&&n<=10))")
+rep("r.offers.every(i=>Number.isInteger(i)&&i>=0&&i<36)","r.offers.every(i=>Number.isInteger(i)&&i>=0&&i<37)")
+rep("gLocalU=Number.isInteger(q.gLocalU)&&q.gLocalU>=0&&q.gLocalU<1e13?q.gLocalU:0;","gLocalU=Number.isInteger(q.gLocalU)&&q.gLocalU>=0&&q.gLocalU<1e13?q.gLocalU:0;q.drainLv=Number.isInteger(q.drainLv)&&q.drainLv>=0&&q.drainLv<=5?q.drainLv:0;")
+# 19) 새 시트 효과 그림 · 적 탄환/예고를 효과 위에 다시 그림
+rep("for(let v of r.fx){if(evoFx(v))continue;","for(let v of r.fx){if(sprFx(v)||evoFx(v))continue;")
+rep("}warnTop();drawSpears();","}hazTop();warnTop();drawSpears();")
+# 20) 수리 운반체: 필드 회복 드롭 판정 → 운반체, 운반체 처치 → 수리 캡슐 1개만 · 호위 약탈자/운반체는 멀어져도 기체 곁으로 순간이동하지 않음
+rep("}else{let z=Math.random()/(1+v[2]*.2);drop(e.x,e.y,lootRoll(z));rareDrop(e);","}else if(e.carrier){carrierDie(e)}else{let z=Math.random()/(1+v[2]*.2);fieldDrop(e.x,e.y,lootRoll(z));rareDrop(e);")
+rep("if(!e.legend&&!e.m&&!e.b&&d>740){","if(!e.legend&&!e.m&&!e.b&&!e.raid&&!e.carrier&&d>740){")
+# 21) 무인 수송선: 격파 → 보급품 1개(frtDie) · 접촉 피해 없음 · 멀어져도 순간이동하지 않음 · 새 격납고 기체 22~24 저장 허용
+rep("}else if(e.carrier){carrierDie(e)}else{","}else if(e.frt){frtDie(e)}else if(e.metBoss){metBossDie(e)}else if(e.carrier){carrierDie(e)}else{")
+rep("if(!e.legend&&!e.m&&!e.b&&!e.raid&&!e.carrier&&d>740){","if(!e.legend&&!e.m&&!e.b&&!e.raid&&!e.carrier&&!e.frt&&d>740){")
+rep("r.foes.find(e=>!e.carrier&&distance(p,e)<e.r+8)","r.foes.find(e=>!e.carrier&&!e.frt&&distance(p,e)<e.r+8)")
+html=html.replace("!ok(q.ship,0,21)","!ok(q.ship,0,29)")
+html=html.replace("!ok(r.ship,0,21)","!ok(r.ship,0,29)")
+html=html.replace("['절대영도 장','Zero field']","['절대영도','Zero field']")
+# 22) 장식 바위·자수정(배경 격자): 작고 흐리게 → 기체·적·진짜 운석보다 눈에 덜 띔
+rep("if(biome===0){dot(X,Y,10+mod(v,14),'#415469');dot(X+3,Y+2,9+mod(v,12),'#263849');dot(X-3,Y-2,3,'#344656')}else if(biome===1){c.save();c.translate(X,Y);c.rotate(v);c.fillStyle='#443758';c.fillRect(-2,-16,5,30);c.fillStyle='#6b5076';c.fillRect(-9,-6,18,3);c.restore()}",
+    "if(biome===0){c.globalAlpha=.45;dot(X,Y,4+mod(v,5),'#33445a');dot(X+2,Y+1,3+mod(v,4),'#22303f');c.globalAlpha=1}else if(biome===1){c.save();c.globalAlpha=.4;c.translate(X,Y);c.rotate(v);c.fillStyle='#3a3050';c.fillRect(-1,-7,3,13);c.fillRect(-4,-2,8,2);c.restore()}")
+# 23) 성계 결정 영구 이동 속도
+rep("s=spd(r.ship)*(1+.055*v[1]+.04*r.lv[16])","s=spd(r.ship)*(1+.055*v[1]+.04*r.lv[16])*(1+(r.permSpd||0))")
+# 15) 추가 코드 블록 (마지막 home() 호출 전)
+rep("\ndesc[0]=['기수 방향 관통 광선'", block8 + block10 + block + block2 + block3 + block4 + block5 + block6 + block7 + block9 + block11 + block12 + block13 + block14 + block15 + block16 + block17 + block18 + block19 + block20 + block21 + block22 + block23 + block24 + block25 + block26 + block27 + block28 + block29 + block30 + block31 + block32 + block33 + block34 + block35 + block36 + block37 + block38 + block39 + "\ndesc[0]=['기수 방향 관통 광선'")
+# 24) 휴대폰(가로 길쭉한 화면): 논리 화면 폭을 기기 비율에 맞춰 넓힘(840~1000) → 아이폰 가로에서 양옆 검은 띠·작게 보이는 문제 완화. PC는 840 그대로
+assert html.count("W=840,H=460")==1
+html=html.replace("W=840,H=460","W=(()=>{try{if(matchMedia('(pointer:coarse)').matches){const a=Math.max(screen.width,screen.height)/Math.max(1,Math.min(screen.width,screen.height));const w=Math.round(Math.min(1000,Math.max(840,460*a)));document.documentElement.style.setProperty('--ar',String(w/460));return w}}catch{}return 840})(),H=460")
+html=html.replace("*840/460)","*var(--ar,1.8261))")
+# 26) 배경 행성: 새 그림이 있으면 그걸로 (없으면 기존 도형 그대로)
+rep("if(X < -115||X>W+115||Y< -90||Y>H+90)continue;c.save();c.translate(X,Y);c.globalAlpha=.80;","if(X < -150||X>W+150||Y< -130||Y>H+130)continue;if(typeof hfPlanet==='function'&&hfPlanet(x,y,X,Y,rad))continue;if(X < -115||X>W+115||Y< -90||Y>H+90)continue;c.save();c.translate(X,Y);c.globalAlpha=.80;")
+# 27) 새 장비(37~48) 허용 · 액세서리 7칸 · 새 단독 액세서리(46~48)는 레벨업 후보에도 · 지도 무기 보급에 새 무기 포함
+rep("if(i>=28&&i!==36)return false;if(isAcc(i))return a<5&&(source!=='draft'||i===36||","if(i>=28&&i<36)return false;if(isAcc(i))return a<7&&(source!=='draft'||i===36||i>=46||")
+rep("(as<5||dropA()>0))out.push({i,from:0,to:1,isNew:true,full:as>=5})","(as<7||dropA()>0))out.push({i,from:0,to:1,isNew:true,full:as>=7})")
+rep("if((source!=='draft'||i===ARMOR||formula","if((source!=='draft'||i===ARMOR||i>=46||formula")
+html=html.replace("L('액세서리 5칸 가득 · 교체할 액세서리 선택','Accessory slots full · choose one to replace')","L('액세서리 7칸 가득 · 교체할 액세서리 선택','Accessory slots full · choose one to replace')")
+html=html.replace("L('무기 5칸 · 액세서리 5칸. 발견한 액세서리만 강화 후보가 됩니다.','5 weapon + 5 accessory slots. Only discovered accessories enter this draft.')","L('무기 5칸 · 액세서리 7칸. 발견한 액세서리만 강화 후보가 됩니다.','5 weapon + 7 accessory slots. Only discovered accessories enter this draft.')")
+rep("ids=[...sample3(WPN.filter(i=>i<28)),","ids=[...sample3(WPN.filter(i=>i<28||i>36)),")
+rep("const pool=WPN.filter(i=>i<28&&!r.lv[i]","const pool=WPN.filter(i=>(i<28||i>36)&&!r.lv[i]")
+rep("if(accOwned<5&&pool.length","if(accOwned<7&&pool.length")
+rep(".025*R.lv[19]+.02*modv(5)",".025*R.lv[19]+.04*(R.lv[42]||0)+.02*modv(5)")
+rep("*(1+(r.permSpd||0))","*(1+(r.permSpd||0))*(1+.05*(r.lv[41]||0))")
+# 25) iOS: 홈 화면에 추가하면 주소창 없이 전체 화면
+html=html.replace('<meta name="viewport"','<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050b18"><meta name="viewport"',1)
+html=html.replace('<title>GNOME SURVIVAL · Rift Patrol</title>','<title>GNOME SURVIVAL: Rift Runner</title>',1)
+open(OUT, 'w', encoding='utf-8').write(html)
+print('ok', len(html))
