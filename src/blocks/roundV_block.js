@@ -71,3 +71,9 @@ const rookie=()=>!drill&&(P.wins|0)===0&&(UIS.runs|0)<5;
 {const base=foeDmg;foeDmg=function(...a){const v=base(...a);try{return R&&R.rookie?Math.max(1,Math.round(v*.8)):v}catch{return v}}}
 {const base=launch;launch=function(training,...a){const res=base(training,...a);try{if(R&&!training&&rookie()&&!R.rookie){R.rookie=true;setTimeout(()=>{try{qBanner(L('🔰 신병 보정','🔰 Rookie assist'),L(`받는 피해 -20% · 남은 출격 ${5-(UIS.runs|0)}번 (첫 승리 전까지)`,`Damage taken -20% · ${5-(UIS.runs|0)} runs left (until first win)`),'#9fe8ff',3.2)}catch{}},1200)}}catch{}return res}}
 /* ===== END ROUND V BLOCK ===== */
+/* ===== ROUND V2 : 홈 화면에 설치(PWA) · 오프라인 캐시 ===== */
+{try{if(!document.querySelector('link[rel="manifest"]')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+  const m=document.createElement('meta');m.name='theme-color';m.content='#070c1c';document.head.append(m);const ai=document.createElement('link');ai.rel='apple-touch-icon';ai.href='icon-192.png';document.head.append(ai);
+  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch{}}
+let pwaEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;try{if(mode==='home')home()}catch{}});
+{const base=homeLayout;homeLayout=function(...a){const res=base(...a);try{const hero=$('hero');if(hero&&pwaEvt&&!hero.querySelector('.pwa')){const b=document.createElement('button');b.className='pwa';b.textContent=L('📲 홈 화면에 앱으로 설치','📲 Install as an app');b.onclick=async()=>{const e=pwaEvt;pwaEvt=null;b.remove();try{e.prompt();await e.userChoice}catch{}};hero.append(b)}}catch{}return res}}
