@@ -7,7 +7,6 @@ package gnomerank
 import (
 	"chain/runtime"
 	"errors"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -94,20 +93,27 @@ func submit(addr, name string, stage int, sec, kills int64, win bool, now int64)
 	return true, nil
 }
 
+func before(a, b *Entry) bool {
+	if a.Score != b.Score {
+		return a.Score > b.Score
+	}
+	if a.At != b.At {
+		return a.At < b.At
+	}
+	return a.Addr < b.Addr
+}
+
 func sorted() []*Entry {
 	out := make([]*Entry, 0, len(best))
 	for _, e := range best {
 		out = append(out, e)
 	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Score != out[j].Score {
-			return out[i].Score > out[j].Score
+	// 삽입 정렬 (점수 높은 순 → 먼저 등록한 순 → 주소순)
+	for i := 1; i < len(out); i++ {
+		for j := i; j > 0 && before(out[j], out[j-1]); j-- {
+			out[j], out[j-1] = out[j-1], out[j]
 		}
-		if out[i].At != out[j].At {
-			return out[i].At < out[j].At
-		}
-		return out[i].Addr < out[j].Addr
-	})
+	}
 	return out
 }
 
