@@ -42,12 +42,13 @@ flowchart LR
 |---|---|---|
 | [`.../evolution`](https://onyx.testnets.gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution) | Evolution rule check. The game reads it through a public RPC query before it allows the first blueprint evolution. | ✅ deployed |
 | [`.../gnomeshop`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop) | Account shop: test-GNOT deposit/withdraw, special ship purchase (`Buy`, `Owns`), revive tokens, attendance, and **wallet save** (`Save` / `SaveOf`, each address stores its own save). 1 G = 1,000,000 ugnot. | ✅ deployed · deposit and purchase tested on-chain |
-| [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard: best run per wallet (`Submit`, `Top`, `RankOf`). Anyone can verify the table on-chain. | ✅ deployed |
+| [`.../riftrank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank) | Leaderboard v2: runs opened on-chain (`StartRun`), results checked against chain time (`Submit`), best run per wallet (`Top`, `RankOf`). | see in-game ⛓ tab |
+| [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard v1 (fallback): best run per wallet. | ✅ deployed |
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
 - **Safety:** mainnet is disabled in the client. Only Onyx test GNOT is used. Test GNOT and G have **no cash value**.
 - **Honesty:** the game never shows a local calculation or a failed query as an on-chain success. Every write waits until the chain confirms it.
-- **Known limit:** leaderboard scores are sent by the game client (demo level). See the roadmap below.
+- **Leaderboard v2 (`riftrank`):** with *On-chain ranking run* on, the game opens the run on-chain (`StartRun`) at launch. `Submit` is rejected if the claimed survival time is longer than the real chain time (+30 s) or the kill count is impossible. It is not full anti-cheat (the client still reports the score), but it blocks the easy fakes. If `riftrank` is not deployed, the game falls back to v1 `gnomerank`.
 
 ## Tech
 
