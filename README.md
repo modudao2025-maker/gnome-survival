@@ -21,16 +21,33 @@ A survivors-style shooter built with plain HTML5 canvas and JavaScript. It needs
 
 ## How Gno.land is used
 
-Gno.land runs the game's rules and value where trust matters. All on-chain code lives in [`/realms`](./realms).
+Gno.land runs the parts of the game where **trust matters**: evolution rules, the account shop, wallet saves, and the leaderboard. The game itself is fully playable without a wallet. All on-chain code lives in [`/realms`](./realms). In the game, open the **⛓ On-chain** tab to see each realm's live status.
 
-| Realm | What it does | Status |
+```mermaid
+flowchart LR
+  P[Player · browser] -->|play, no wallet needed| G[GNOME SURVIVAL<br/>HTML5 canvas]
+  G -->|public RPC query| E[(evolution realm<br/>evolution rules)]
+  G -->|Adena wallet tx| S[(gnomeshop realm<br/>deposit · buy · revive · Save)]
+  G -->|Adena wallet tx| R[(gnomerank realm<br/>best run per wallet)]
+  S -->|SaveOf / Owns| G
+  R -->|Top / RankOf| G
+  subgraph Onyx testnet · onyx-1
+    E
+    S
+    R
+  end
+```
+
+| Realm (Onyx testnet) | What it does | Live |
 |---|---|---|
-| `gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution` | On-chain evolution check for the first blueprint (Pulsar Lance Lv10 + Prism Lens Lv8 → Quasar Trident). The game reads this through a public RPC query before it allows the evolution. | Deployed on **Onyx testnet (onyx-1)** |
-| `gnomeshop` | Account shop that holds a test-GNOT deposit, sells special ships (`Buy`), tracks ownership (`Owns`), continue tokens, and attendance. In the game, G represents test GNOT (1 G = 1,000,000 ugnot). | Source and tests included. Onyx deployment in progress |
+| [`.../evolution`](https://onyx.testnets.gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution) | Evolution rule check. The game reads it through a public RPC query before it allows the first blueprint evolution. | ✅ deployed |
+| [`.../gnomeshop`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop) | Account shop: test-GNOT deposit/withdraw, special ship purchase (`Buy`, `Owns`), revive tokens, attendance, and **wallet save** (`Save` / `SaveOf`, each address stores its own save). 1 G = 1,000,000 ugnot. | ✅ deployed · deposit and purchase tested on-chain |
+| [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard: best run per wallet (`Submit`, `Top`, `RankOf`). Anyone can verify the table on-chain. | ✅ deployed |
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
 - **Safety:** mainnet is disabled in the client. Only Onyx test GNOT is used. Test GNOT and G have **no cash value**.
-- **Honesty:** the game never shows a local calculation or a failed query as an on-chain success.
+- **Honesty:** the game never shows a local calculation or a failed query as an on-chain success. Every write waits until the chain confirms it.
+- **Known limit:** leaderboard scores are sent by the game client (demo level). See the roadmap below.
 
 ## Tech
 
