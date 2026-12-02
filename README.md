@@ -51,7 +51,7 @@ Gno.land runs the game's rules and value where trust matters. All on-chain code 
 
 ## License
 
-© 2026 Suno. All rights reserved. This code is public only for playing and judging. See [LICENSE](./LICENSE).
+© 2026 Suno. All rights reserved for the game client, art, music and story — public only for playing and judging. The on-chain Gno code in `/realms` is licensed under the GNO Network GPL (Gno.land CLA). See [LICENSE](./LICENSE).
 
 ---
 
