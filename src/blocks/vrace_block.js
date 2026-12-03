@@ -45,7 +45,7 @@ function vrStep(st,dt){const t0=st.t;st.t+=dt;if(t0<0){if(Math.ceil(-t0)!==Math.
   for(const q of st.all){if(q.fin)continue;if(q.dead>0){q.dead-=dt;if(q.dead<=0){q.inv=1.4;q.v=160;q.x=vrCx(q.y);q.vx=0}continue}
     for(const k of ['spin','bump','inv','boost','mag','shield'])if(q[k]>0)q[k]-=dt;
     const cx=vrCx(q.y),hw=vrHw(q.y);let steer=0,use=false,acc=1;
-    if(q.me){steer=MM.test&&MM.test.steer!=null?cl(MM.test.steer,-1,1):kb?steerK:cl((MM.touch.jx||0)*1.5,-1,1);use=itemTap||!!useItem&&!q.useHeld;q.useHeld=!!useItem;if(kb){acc=brake?.25:gas?1.1:.95}else{const jy=MM.touch.jy||0;acc=jy>.55?.4:1.05}}
+    if(q.me){const raw=MM.test&&MM.test.steer!=null?cl(MM.test.steer,-1,1):kb?steerK:cl((MM.touch.jx||0)*1.25,-1,1);q.sIn=(q.sIn||0)+(raw-(q.sIn||0))*Math.min(1,dt*(kb?7:12));steer=q.sIn;use=itemTap||!!useItem&&!q.useHeld;q.useHeld=!!useItem;if(kb){acc=brake?.25:gas?1.1:.95}else{const jy=MM.touch.jy||0;acc=jy>.45?.45:jy<-.45?1.12:1.02}}
     else{q.react-=dt;if(q.react<=0){q.react=.15+(1-q.skill)*.25;let tx=cx+(q.lane??=rand(2)-1)*hw*.35;
         const hz=[...ob.bars.map(b=>({x:b.x,y:b.y,r:b.w/2+10})),...ob.mines,...ob.vort.map(v=>({x:v.x,y:v.y,r:v.r+40})),...ob.oil];
         for(const h of hz){const ahead=q.y-h.y;if(ahead>0&&ahead<420&&Math.abs(h.x-tx)<h.r+34&&Math.random()<q.skill+.1)tx=h.x+(tx<h.x?-1:1)*(h.r+46)}
@@ -56,7 +56,8 @@ function vrStep(st,dt){const t0=st.t;st.t+=dt;if(t0<0){if(Math.ceil(-t0)!==Math.
     if(use&&q.item)vrUse(st,q);
     let vmax=q.max*acc*(q.boost>0?1.5:1)*(q.mag>0?1.3:1);if(q.spin>0)vmax*=.3;if(q.bump>0)vmax*=.6;
     q.v+=cl(vmax-q.v,-900*dt,(q.boost>0?620:330)*dt);
-    const want=steer*(q.spin>0?120:380);q.vx+=(want-q.vx)*Math.min(1,dt*9);q.x+=q.vx*dt;q.y-=q.v*dt;
+    if(q.me){const ht=steer*.5*(q.spin>0?.3:1);q.h=(q.h||0)+(ht-(q.h||0))*Math.min(1,dt*6);const lat=Math.sin(q.h)*q.v*1.05+steer*60;q.vx+=(lat-q.vx)*Math.min(1,dt*10);q.x+=q.vx*dt;q.y-=q.v*Math.cos(q.h*.6)*dt}
+    else{const want=steer*(q.spin>0?120:380);q.vx+=(want-q.vx)*Math.min(1,dt*9);q.x+=q.vx*dt;q.y-=q.v*dt}
     const nc=vrCx(q.y),nh=vrHw(q.y);if(Math.abs(q.x-nc)>nh-22){q.x=nc+Math.sign(q.x-nc)*(nh-22);q.vx*=-.25;if(q.v>260){q.v*=1-2.2*dt;if(q.me&&!(st.railT>0)){st.railT=.4;st.fx.push({x:q.x,y:q.y,t:.25,kind:'spark'})}}}
     if(q.y<=-VR_LEN&&!q.fin){q.fin=st.t;st.order.push(q)}}
   if(st.railT>0)st.railT-=dt;
@@ -78,7 +79,7 @@ function vrStep(st,dt){const t0=st.t;st.t+=dt;if(t0<0){if(Math.ceil(-t0)!==Math.
     mmResult(rank===1,[L(`순위 ${rank} / 5 · 기록 ${me.fin.toFixed(2)}초`,`Place ${rank} / 5 · ${me.fin.toFixed(2)} s`),L(`가속 패드 ${st.turbo||0}회 · 아이템 ${st.used||0}회 · 충돌 ${me.hits}회`,`Boost pads ${st.turbo||0}× · items ${st.used||0}× · hits ${me.hits}`)])}
   if(!st.over&&st.order.length>=4&&!me.fin){st.over=true;st.result={rank:5,win:false};mmS('Mm_Lose',.6,1);mmResult(false,[L('몬스터 4마리가 모두 먼저 들어왔습니다 · 5위','All four monsters finished first · 5th place'),L(`충돌 ${me.hits}회`,`${me.hits} hits`)])}}
 function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st.me,z=mob?Math.min(1,Wd/760):Math.min(1.05,Wd/900);x.setTransform(MM.k,0,0,MM.k,0,0);
-  const cam=st.cam;cam.y+=(me.y-cam.y)*.25;cam.x+=((me.x*.55+vrCx(me.y)*.45)-cam.x)*.12;const T0=st.t;
+  const cam=st.cam;cam.y+=(me.y-cam.y)*.3;cam.x+=((me.x*.6+vrCx(me.y-200)*.4)-cam.x)*.08;const T0=st.t;
   /* 배경: 깊은 우주 + 시차 별 */
   const bg=x.createLinearGradient(0,0,0,Hd);bg.addColorStop(0,'#090a24');bg.addColorStop(1,'#03060f');x.fillStyle=bg;x.fillRect(0,0,Wd,Hd);
   const hb=ART2_IMG.bg3&&(ART2_IMG.bg3.hfbg2||ART2_IMG.bg3.hfbg0);if(hb){const sc=Wd/hb.width*1.2,hh=hb.height*sc,oy=((-cam.y*.08)%hh+hh)%hh;x.globalAlpha=.45;for(let k=-1;k<2;k++)x.drawImage(hb,-Wd*.1,oy+k*hh-hh*.0,hb.width*sc,hh);x.globalAlpha=1}
@@ -116,7 +117,7 @@ function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st
     if(!vrSpr(x,'capsule',c2.x,c2.y+bob,46,Math.sin(T0*2+c2.x)*.2)){x.fillStyle='#8a5aff';x.fillRect(c2.x-16,c2.y-16+bob,32,32);x.fillStyle='#fff';x.font='900 20px system-ui';x.textAlign='center';x.fillText('?',c2.x,c2.y+7+bob)}}
   for(const m of ob.missiles){x.save();x.translate(m.x,m.y);x.rotate(Math.atan2(m.vy,m.vx));x.fillStyle='#ff6b3a';x.fillRect(-10,-3,20,6);x.fillStyle='#ffd27a';x.beginPath();x.moveTo(-10,-3);x.lineTo(-24-rand(6),0);x.lineTo(-10,3);x.fill();x.restore()}
   const f4=A4('foe4');
-  const drawQ=q=>{if(q.dead>0)return;const rot=(q.spin>0?T0*16:0)+cl(q.vx/900,-.35,.35);x.save();if(q.inv>0)x.globalAlpha=.5+.5*Math.sin(T0*30);
+  const drawQ=q=>{if(q.dead>0)return;const rot=(q.spin>0?T0*16:0)+(q.me?(q.h||0):cl(q.vx/900,-.35,.35));x.save();if(q.inv>0)x.globalAlpha=.5+.5*Math.sin(T0*30);
     /* 엔진 꼬리 */
     x.save();x.globalCompositeOperation='lighter';const L2=12+q.v/45+(q.boost>0?24:0),g=x.createLinearGradient(q.x,q.y+14,q.x,q.y+14+L2);g.addColorStop(0,q.boost>0?'rgba(255,210,122,.9)':'rgba(125,240,255,.8)');g.addColorStop(1,'rgba(125,240,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(q.x-7,q.y+12);x.lineTo(q.x,q.y+14+L2);x.lineTo(q.x+7,q.y+12);x.closePath();x.fill();x.restore();
     if(q.me)mmFit(x,mmHullArt(),q.x,q.y,50,rot);else mmFit(x,f4[q.art],q.x,q.y,52,rot+Math.PI);
@@ -135,9 +136,14 @@ function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st
   if(st.msg){x.textAlign='center';x.font=`900 ${mob?18:24}px system-ui`;x.fillStyle='#fff3c4';x.strokeStyle='#000a';x.lineWidth=4;x.strokeText(st.msg[0],Wd/2,Hd*.22);x.fillText(st.msg[0],Wd/2,Hd*.22)}
   if(!mob&&!st.over&&st.t>=0){x.fillStyle='#0009';x.fillRect(Wd/2-260,Hd-30,520,24);x.fillStyle='#e8f6ff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText(L('← → 좌우 이동 · ↑ 가속 · ↓/Space 감속 · Ctrl/J 아이템','← → move · ↑ speed up · ↓/Space slow · Ctrl/J item'),Wd/2,Hd-13)}
   if(st.t<0){x.textAlign='center';x.font=`900 ${mob?54:80}px system-ui`;x.fillStyle='#fff';x.fillText(Math.ceil(-st.t),Wd/2,Hd/2);x.font=`bold ${mob?13:17}px system-ui`;
-    x.fillText(mob?L('화면 왼쪽을 누른 채 좌우로 끌어 이동 · 자동 전진','Hold the left side and drag left/right · auto forward'):L('위쪽이 앞입니다 · ← → 로 피하고 ↑ 로 가속','Up is forward · dodge with ← → · speed up with ↑'),Wd/2,Hd/2+40);
+    x.fillText(mob?L('왼쪽 아래 원형 조이스틱 · 좌우로 조향, 위로 밀면 가속 · 아래로 감속','Round stick bottom-left · steer left/right, push up to speed up, down to slow'):L('위쪽이 앞입니다 · ← → 로 피하고 ↑ 로 가속','Up is forward · dodge with ← → · speed up with ↑'),Wd/2,Hd/2+40);
     x.fillText(L('⚡ 초록 화살표 패드 = 가속 · 💣 기뢰 · 🌀 소용돌이 · 붉은 레이저 피하기','⚡ green arrows = boost · avoid 💣 mines, 🌀 rifts, red lasers'),Wd/2,Hd/2+64)}
-  if(mob&&!st.over){const f=MM.fj;x.save();if(f){x.globalAlpha=.55;x.strokeStyle='#3fd0ff';x.lineWidth=3;x.beginPath();x.arc(f.x,f.y,58,0,7);x.stroke();x.fillStyle='#3fd0ff';x.beginPath();x.arc(f.x+f.dx,f.y+f.dy,24,0,7);x.fill()}
-    else{const cx=96,cy=Hd-96;x.globalAlpha=.35+.1*Math.sin(performance.now()/300);x.strokeStyle='#3fd0ff';x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();x.arc(cx,cy,56,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#bfe8ff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText(L('← 끌어서 →','← drag →'),cx,cy+4)}x.restore()}}
+  if(mob&&!st.over){const SR=Math.min(62,Hd*.13),cx=SR+34,cy=Hd-SR-30;MM.stickC={x:cx,y:cy};MM.stickR=SR;const f=MM.fj,kx=f?f.dx:0,ky=f?f.dy:0;x.save();
+    const bg2=x.createRadialGradient(cx,cy,SR*.2,cx,cy,SR+14);bg2.addColorStop(0,'rgba(20,40,80,.55)');bg2.addColorStop(1,'rgba(10,20,45,.25)');x.fillStyle=bg2;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.fill();
+    x.strokeStyle=f?'rgba(125,255,230,.85)':'rgba(125,200,255,.45)';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.stroke();x.strokeStyle='rgba(125,200,255,.25)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,SR*.55,0,T);x.stroke();
+    x.fillStyle='rgba(190,230,255,.55)';for(let k=0;k<4;k++){const a=k*Math.PI/2;x.save();x.translate(cx+Math.cos(a)*(SR+4),cy+Math.sin(a)*(SR+4));x.rotate(a);x.beginPath();x.moveTo(5,0);x.lineTo(-3,-5);x.lineTo(-3,5);x.closePath();x.fill();x.restore()}
+    x.globalCompositeOperation='lighter';const kg=x.createRadialGradient(cx+kx,cy+ky,2,cx+kx,cy+ky,SR*.62);kg.addColorStop(0,f?'rgba(125,255,230,.55)':'rgba(125,200,255,.25)');kg.addColorStop(1,'rgba(125,200,255,0)');x.fillStyle=kg;x.beginPath();x.arc(cx+kx,cy+ky,SR*.62,0,T);x.fill();x.globalCompositeOperation='source-over';
+    const kk=x.createLinearGradient(cx+kx,cy+ky-SR*.42,cx+kx,cy+ky+SR*.42);kk.addColorStop(0,'#3a5a90');kk.addColorStop(1,'#16264a');x.fillStyle=kk;x.beginPath();x.arc(cx+kx,cy+ky,SR*.42,0,T);x.fill();x.strokeStyle=f?'#bffff3':'#7fa8e0';x.lineWidth=2;x.stroke();
+    if(!f&&st.t<3){x.fillStyle='#d8ecff';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(L('조이스틱','STICK'),cx,cy-SR-22)}x.restore()}}
 MINI.race={new:vrNew,step:vrStep,draw:vrDraw,pad:()=>`<div></div><div class="mm-btns"><button data-h="item">${L('아이템','ITEM')}<small class="mm-item">-</small></button></div>`};
 /* ===== END VRACE ===== */

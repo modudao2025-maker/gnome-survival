@@ -183,10 +183,10 @@ const MINI={race:{new:raceNew,step:raceStep,draw:raceDraw,pad:()=>`<div></div><d
 {let g=null;
   document.addEventListener('pointerdown',e=>{if(!MM.el||e.target!==MM.cv||g)return;const p=mmPt(e);
     if(MM.kind==='galaga'){g={id:e.pointerId,lx:p.x};MM.touch.fire=true}
-    else if(MM.kind==='race'&&p.x<MM.W*.62){g={id:e.pointerId,x0:p.x,y0:p.y};MM.fj={x:p.x,y:p.y,dx:0,dy:0}}},{passive:true});
+    else if(MM.kind==='race'&&p.x<MM.W*.62){const c0=MM.stickC||{x:p.x,y:p.y};g={id:e.pointerId,x0:c0.x,y0:c0.y};MM.fj={x:c0.x,y:c0.y,dx:0,dy:0};if(MM.stickC){const dx=p.x-c0.x,dy=p.y-c0.y,l=Math.hypot(dx,dy)||1,n=Math.min(1,l/(MM.stickR||46));MM.touch.jx=dx/l*n;MM.touch.jy=dy/l*n;MM.fj.dx=dx/l*n*(MM.stickR||46);MM.fj.dy=dy/l*n*(MM.stickR||46)}}},{passive:true});
   document.addEventListener('pointermove',e=>{if(!g||!MM.el||e.pointerId!==g.id)return;const p=mmPt(e);
     if(MM.kind==='galaga'){const st=MM.st;if(st)st.dragX=(st.dragX||0)+(p.x-g.lx)/(MM.gaSc||1)*1.2;g.lx=p.x}
-    else if(MM.kind==='race'&&MM.fj){const dx=p.x-g.x0,dy=p.y-g.y0,l=Math.hypot(dx,dy)||1,n=Math.min(1,l/46);MM.touch.jx=dx/l*n;MM.touch.jy=dy/l*n;MM.fj.dx=dx/l*n*46;MM.fj.dy=dy/l*n*46}},{passive:true});
+    else if(MM.kind==='race'&&MM.fj){const SR=MM.stickR||46,dx=p.x-g.x0,dy=p.y-g.y0,l=Math.hypot(dx,dy)||1,n=Math.min(1,l/SR);MM.touch.jx=dx/l*n;MM.touch.jy=dy/l*n;MM.fj.dx=dx/l*n*SR;MM.fj.dy=dy/l*n*SR}},{passive:true});
   const up=e=>{if(!g||e.pointerId!==g.id)return;if(MM.kind==='galaga')MM.touch.fire=false;MM.touch.jx=0;MM.touch.jy=0;MM.fj=null;g=null};
   document.addEventListener('pointerup',up,{passive:true});document.addEventListener('pointercancel',up,{passive:true});
   const baseClose=mmClose;mmClose=function(...a){g=null;return baseClose(...a)}}

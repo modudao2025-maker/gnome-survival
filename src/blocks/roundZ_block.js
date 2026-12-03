@@ -48,7 +48,7 @@ ringDraw=function(){const r=R;if(!r||!r.gsnare||r.gsnare.rad==null)return;const 
 const vib=p=>{try{if(OPTS.calm||!(isMob()||COARSE))return;navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const kick=(s,p)=>{const r=R;if(!r||OPTS.calm)return;r.shake=Math.max(r.shake||0,s);if(p)vib(p)};
 {const base=grenThrow;grenThrow=function(...a){const ok=base(...a);if(ok!==false&&R)kick(.9,[70,40,110]);return ok}}
-{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&!drill){const bossOn=r.foes.some(e=>e.b&&e.hp>0);if(bossOn&&!r.zBoss){r.zBoss=true;kick(1.2,[120,60,160,60,220])}}}catch{}return res}}
+{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&!drill){const bossOn=r.foes.some(e=>e.b&&e.hp>0);if(bossOn&&!r.zBoss){r.zBoss=true;kick(1.4,[450,120,450,120,900])}}}catch{}return res}}
 /* ---- 4) 지휘관 강화 · 진화 무기 화력 · 지휘관 격파 연출 ---- */
 {const base=cmdSpawn;cmdSpawn=function(...a){const res=base(...a);try{const r=R,e=cmdFoe(r);if(e&&!e.zBuff){e.zBuff=true;e.hp=e.max=Math.round(e.max*1.85);e.armor=Math.max(e.armor||0,.45)}}catch{}return res}}
 const EVO_MUL=1.45;
@@ -191,4 +191,7 @@ fireball=function(k,m,cv){const t=R.t,r=k.r,im=HF('scn_'+(k.k==='ast2'&&k.big?'a
       c.globalAlpha=.9;c.strokeStyle=`rgba(${col},1)`;c.lineWidth=1.5;c.beginPath();c.arc(0,0,10+6*(1-k),0,T);c.stroke();c.restore()}
     c.restore()}catch(err){console.error(err)}
   m.big=[];m.sw=[];try{base()}finally{m.big=big;m.sw=sw}}}
+/* 미니게임 시작 진동: 열릴 때 · 카운트다운 숫자마다 짧게 · 출발(GO)은 길게 */
+{const base=play;play=function(n,...a){try{if(n==='Mm_Count')vib(90);else if(n==='Mm_Go')vib([500,80,250])}catch{}return base(n,...a)}}
+{const base=mmOpen;mmOpen=function(kind,...a){const res=base(kind,...a);try{if(kind==='race'||kind==='tetris')vib([250,100,250,100,400])}catch{}return res}}
 /* ===== END ROUND Z-2 ===== */

@@ -57,36 +57,68 @@ function rtExtend(r){const rt=r.route;if(rt.i<rt.pts.length-1)return;const last=
   for(let k=0;k<3;k++){a+=rtRnd(-.55,.55);const x0=x,y0=y;x+=Math.cos(a)*RT_GAP*.9;y+=Math.sin(a)*RT_GAP*.9;rt.pts.push({x:Math.round(x),y:Math.round(y),type:k===2?'core':RT_XT[(z+k)%3],lit:false,deep:true});
     for(let j=0;j<4;j++){const u=rtRnd(.15,.9),off=rtRnd(180,520)*(Math.random()<.5?-1:1),nx=-Math.sin(a),ny=Math.cos(a),kk=['wreck','crystal','pod','sat'][j];rt.props.push({x:Math.round(x0+(x-x0)*u+nx*off),y:Math.round(y0+(y-y0)*u+ny*off),k:kk,s:kk==='pod'?48:Math.round(rtRnd(70,120)),rot:+rtRnd(0,6.28).toFixed(2),z:z+k})}}}
 /* ---- 비콘 점화 임무: 비콘에 도착하면 임무가 주어지고, 완수해야 점화 ---- */
-const RTQ_INFO={hold:['신호 유지','Hold the signal','비콘 곁(빛나는 원 안)에서 버티세요','Stay inside the glowing ring'],purge:['주변 정화','Purge the area','비콘 주변의 적을 처치하세요','Defeat enemies around the beacon'],cells:['에너지 전지 회수','Recover power cells','흩어진 전지 3개를 주워 오세요','Pick up the 3 scattered cells'],guard:['수호체 격파','Destroy the warden','비콘을 붙잡은 수호체를 쓰러뜨리세요','Defeat the warden holding the beacon']};
-const RTQ_ORDER=['hold','purge','cells','guard'];
-function rtQuestStart(r,b){const i=r.route.i,mob=isMob(),tp=b.type==='core'?'guard':RTQ_ORDER[i%4],q={tp,t0:r.t,have:0,need:0,sp:0};
-  if(tp==='hold')q.need=mob?10:12;else if(tp==='purge')q.need=mob?18:26;
+const RTQ_INFO={hold:['신호 유지','Hold the signal','비콘 곁(빛나는 원 안)에서 버티세요','Stay inside the glowing ring'],
+  cells:['에너지 전지 회수','Recover power cells','흩어진 전지 3개를 주워 오세요','Pick up the 3 scattered cells'],
+  guard:['수호체 격파','Destroy the warden','비콘을 붙잡은 수호체를 쓰러뜨리세요','Defeat the warden holding the beacon'],
+  pylons:['중계탑 3개 가동','Power 3 relays','주변 중계탑 위에 잠시 머물러 켜세요','Hover over each relay to power it'],
+  marked:['표적 사냥','Hunt the marked','◆ 표시가 붙은 사냥꾼 5마리를 처치하세요','Defeat the 5 marked hunters'],
+  defend:['비콘 방어','Defend the beacon','20초 동안 비콘에 달라붙는 적을 막으세요','Keep enemies off the beacon for 20 s'],
+  chase:['신호 드론 포획','Catch the signal drone','도망치는 드론에 3번 닿으세요','Touch the fleeing drone 3 times']};
+const RTQ_POOL=['hold','cells','pylons','marked','defend','chase'];
+function rtQuestStart(r,b){const i=r.route.i,mob=isMob();let tp;if(b.type==='core')tp='guard';else{const pool=RTQ_POOL.filter(k=>k!==r.rtLast&&k!==r.rtLast2);tp=pool[Math.floor(rand(pool.length))]}r.rtLast2=r.rtLast;r.rtLast=tp;const q={tp,t0:r.t,have:0,need:0,sp:0};
+  if(tp==='hold')q.need=mob?10:12;
   else if(tp==='cells'){q.need=3;const a0=rand(T);q.cells=[0,1,2].map(k=>{const a=a0+k*T/3+rtRnd(-.3,.3),d=rtRnd(360,520);return {x:b.x+Math.cos(a)*d,y:b.y+Math.sin(a)*d,got:false}})}
+  else if(tp==='pylons'){q.need=3;const a0=rand(T);q.pyl=[0,1,2].map(k=>{const a=a0+k*T/3;return {x:b.x+Math.cos(a)*280,y:b.y+Math.sin(a)*280,p:0,on:false}})}
+  else if(tp==='marked'){q.need=5;q.mk=[];for(let k=0;k<5;k++){const e=spawn3(0);if(!e)continue;const a=k/5*T+rand(.5),d=rtRnd(300,520);e.x=b.x+Math.cos(a)*d;e.y=b.y+Math.sin(a)*d;e.hp=e.max=Math.round(e.max*(3+i*.3));e.rtMark=true;e.r=(e.r||12)*1.25;q.mk.push(e)}q.need=q.mk.length||1}
+  else if(tp==='defend'){q.need=20;q.bhp=100}
+  else if(tp==='chase'){q.need=3;q.dr={x:b.x+120,y:b.y,vx:0,vy:0,jt:0}}
   else{q.need=1;const e=spawn3(1);if(e){const a=rand(T);e.x=b.x+Math.cos(a)*90;e.y=b.y+Math.sin(a)*90;e.hp=e.max=Math.round(e.max*(2.2+i*.25));e.warden=true;q.g=e}else q.need=0}
   b.q=q;r.rtQ=q;const nf=RTQ_INFO[tp];try{qBanner(L(`◆ 비콘 ${i+1} · ${nf[0]}`,`◆ Beacon ${i+1} · ${nf[1]}`),L(nf[2]+' → 점화',nf[3]+' → it lights up'),'#7dffe6',3.6);play('Boss_Alert',.25,.4)}catch{}}
 function rtQuestTick(r,b,d,dt){const q=b.q,p=r.p;if(!q){if(d<RT_R*1.8&&!(r.boss&&!r.bossDown))rtQuestStart(r,b);return}
-  const ring=(n,rad,hp)=>{for(let k=0;k<n;k++){const e=spawn3(0);if(!e)break;const a=rand(T);e.x=b.x+Math.cos(a)*rad;e.y=b.y+Math.sin(a)*rad;if(hp)e.hp=e.max=Math.round(e.max*hp)}};
-  q.sp-=dt;
-  if(q.tp==='hold'){if(d<180)q.have=Math.min(q.need,q.have+dt);if(q.sp<=0){q.sp=1.3;ring(isMob()?2:3,420)}}
-  else if(q.tp==='purge'){if(q.sp<=0&&r.foes.length<(isMob()?60:110)){q.sp=.9;ring(2,380)}}
+  const ring=(n,rad,hp,cx=b.x,cy=b.y)=>{const out=[];for(let k=0;k<n;k++){const e=spawn3(0);if(!e)break;const a=rand(T);e.x=cx+Math.cos(a)*rad;e.y=cy+Math.sin(a)*rad;if(hp)e.hp=e.max=Math.round(e.max*hp);out.push(e)}return out};
+  q.sp-=dt;const busy=r.foes.length>(isMob()?65:115);
+  if(q.tp==='hold'){if(d<180)q.have=Math.min(q.need,q.have+dt);if(q.sp<=0&&!busy){q.sp=1.3;ring(isMob()?2:3,420)}}
   else if(q.tp==='cells'){for(const c2 of q.cells)if(!c2.got&&Math.hypot(c2.x-p.x,c2.y-p.y)<44){c2.got=true;q.have++;effect(c2.x,c2.y,40,'#7dffe6');try{play('Chest_Open',.3,.3)}catch{}r.notice=L(`에너지 전지 ${q.have}/3`,`Power cell ${q.have}/3`);r.until=r.t+2}
-    if(q.sp<=0){q.sp=2.2;const c2=q.cells.find(o=>!o.got);if(c2){for(let k=0;k<2;k++){const e=spawn3(0);if(!e)break;const a=rand(T);e.x=c2.x+Math.cos(a)*200;e.y=c2.y+Math.sin(a)*200}}}}
-  else if(q.tp==='guard'){if(!q.g||q.g.hp<=0||!r.foes.includes(q.g))q.have=1;else if(q.sp<=0){q.sp=3;ring(2,300)}}
-  if(q.have>=q.need)rtLight(r,b,r.route.i)}
-{const base=hit;hit=function(e,n,...a){const alive=e.hp>0;const res=base(e,n,...a);try{const r=R;if(alive&&e.hp<=0&&r&&r.rtQ&&r.rtQ.tp==='purge'&&r.route){const b=rtNext(r);if(b&&b.q===r.rtQ&&Math.hypot(e.x-b.x,e.y-b.y)<520)r.rtQ.have++}}catch{}return res}}
+    if(q.sp<=0&&!busy){q.sp=2.2;const c2=q.cells.find(o=>!o.got);if(c2)ring(2,200,0,c2.x,c2.y)}}
+  else if(q.tp==='pylons'){for(const y of q.pyl){if(y.on)continue;if(Math.hypot(y.x-p.x,y.y-p.y)<70){y.p+=dt;if(y.p>=2.5){y.on=true;q.have++;effect(y.x,y.y,60,'#7dffe6');try{play('Evolution_Success',.25,.3)}catch{}r.notice=L(`중계탑 ${q.have}/3 가동`,`Relay ${q.have}/3 online`);r.until=r.t+2}}else y.p=Math.max(0,y.p-dt*.5)}
+    if(q.sp<=0&&!busy){q.sp=1.6;const y=q.pyl.find(o=>!o.on);if(y)ring(2,240,0,y.x,y.y)}}
+  else if(q.tp==='marked'){q.have=q.mk.filter(e=>e.hp<=0||!r.foes.includes(e)).length;for(const e of q.mk){if(e.hp<=0)continue;const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;if(dd<260){e.x+=dx/dd*70*dt;e.y+=dy/dd*70*dt}}
+    if(q.sp<=0&&!busy){q.sp=2.6;ring(2,380)}}
+  else if(q.tp==='defend'){q.have=Math.min(q.need,q.have+dt);if(q.sp<=0&&!busy){q.sp=1.1;for(const e of ring(isMob()?2:3,480)){e.rtAtk=true;e.s=0}}
+    let n=0;for(const e of r.foes){if(!e.rtAtk||e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,dd=Math.hypot(dx,dy)||1;if(dd>46){e.x+=dx/dd*95*dt;e.y+=dy/dd*95*dt}else n++}
+    q.bhp-=n*5*dt;if(q.bhp<=0){for(const e of r.foes)if(e.rtAtk)e.rtAtk=false;b.q=null;r.rtQ=null;try{qBanner(L('비콘이 꺼졌습니다','The beacon went dark'),L('다시 다가가면 임무를 새로 받습니다','Approach again for a new task'),'#ff8a80',3)}catch{}return}}
+  else if(q.tp==='chase'){const dr=q.dr,dx=dr.x-p.x,dy=dr.y-p.y,dd=Math.hypot(dx,dy)||1;dr.jt-=dt;const sp=spd(r.ship)*(dd<220?.78:.45);
+    if(dr.jt<=0){dr.jt=.5+rand(.6);dr.wa=rand(2)-1}let ax=dx/dd+Math.cos(r.t*2.3)*.3*dr.wa,ay=dy/dd+Math.sin(r.t*1.7)*.3*dr.wa;const bx=b.x-dr.x,by=b.y-dr.y,bd=Math.hypot(bx,by)||1;if(bd>560){ax+=bx/bd*1.5;ay+=by/bd*1.5}const al=Math.hypot(ax,ay)||1;
+    dr.vx+=(ax/al*sp-dr.vx)*Math.min(1,dt*3);dr.vy+=(ay/al*sp-dr.vy)*Math.min(1,dt*3);dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
+    if(dd<46){q.have++;effect(dr.x,dr.y,50,'#9dffe6');try{play('Chest_Open',.3,.4)}catch{}r.notice=L(`드론 포획 ${q.have}/3`,`Drone caught ${q.have}/3`);r.until=r.t+2;const a=rand(T);dr.x=b.x+Math.cos(a)*420;dr.y=b.y+Math.sin(a)*420;dr.vx=dr.vy=0}
+    if(q.sp<=0&&!busy){q.sp=2.4;ring(2,260,0,dr.x,dr.y)}}
+  else if(q.tp==='guard'){if(!q.g||q.g.hp<=0||!r.foes.includes(q.g))q.have=1;else if(q.sp<=0&&!busy){q.sp=3;ring(2,300)}}
+  if(q.have>=q.need){for(const e of r.foes){if(e.rtAtk)e.rtAtk=false}rtLight(r,b,r.route.i)}}
 function rtQuestDraw(r){const b=rtNext(r);if(!b||!b.q)return;const q=b.q,t=r.t;c.save();
   if(q.tp==='hold'){const k=q.have/q.need,in_=Math.hypot(r.p.x-b.x,r.p.y-b.y)<180;c.globalCompositeOperation='lighter';const g=c.createRadialGradient(b.x,b.y,20,b.x,b.y,180);g.addColorStop(0,'rgba(125,255,230,0)');g.addColorStop(1,`rgba(125,255,230,${in_?.16:.07})`);c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,180,0,T);c.fill();
     c.globalCompositeOperation='source-over';c.strokeStyle='rgba(125,255,230,.35)';c.lineWidth=2;c.beginPath();c.arc(b.x,b.y,180,0,T);c.stroke();c.strokeStyle='#bffff3';c.lineWidth=5;c.lineCap='round';c.beginPath();c.arc(b.x,b.y,180,-Math.PI/2,-Math.PI/2+T*k);c.stroke()}
-  else if(q.tp==='purge'){c.strokeStyle='rgba(255,140,120,.4)';c.lineWidth=2;c.setLineDash([12,10]);c.lineDashOffset=-t*30;c.beginPath();c.arc(b.x,b.y,520,0,T);c.stroke();c.setLineDash([])}
   else if(q.tp==='cells'){for(const c2 of q.cells){if(c2.got)continue;const bob=Math.sin(t*3+c2.x)*4;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(c2.x,c2.y+bob,2,c2.x,c2.y+bob,46);g.addColorStop(0,'rgba(125,255,230,.75)');g.addColorStop(1,'rgba(125,255,230,0)');c.fillStyle=g;c.beginPath();c.arc(c2.x,c2.y+bob,46,0,T);c.fill();c.restore();
       if(!waDraw('crystal',c2.x,c2.y+bob,58,t*.4)){c.fillStyle='#7dffe6';c.beginPath();c.moveTo(c2.x,c2.y-16+bob);c.lineTo(c2.x+10,c2.y+bob);c.lineTo(c2.x,c2.y+16+bob);c.lineTo(c2.x-10,c2.y+bob);c.closePath();c.fill()}
       c.strokeStyle='rgba(125,255,230,.25)';c.lineWidth=1.5;c.setLineDash([3,9]);c.beginPath();c.moveTo(b.x,b.y);c.lineTo(c2.x,c2.y);c.stroke();c.setLineDash([])}}
+  else if(q.tp==='pylons'){for(const y of q.pyl){c.save();c.strokeStyle=y.on?'rgba(125,255,230,.55)':'rgba(125,200,255,.22)';c.lineWidth=2;c.setLineDash(y.on?[]:[4,8]);c.beginPath();c.moveTo(b.x,b.y);c.lineTo(y.x,y.y);c.stroke();c.setLineDash([]);
+      c.globalCompositeOperation='lighter';const g=c.createRadialGradient(y.x,y.y,4,y.x,y.y,70);g.addColorStop(0,y.on?'rgba(125,255,230,.45)':'rgba(125,200,255,.18)');g.addColorStop(1,'rgba(125,200,255,0)');c.fillStyle=g;c.beginPath();c.arc(y.x,y.y,70,0,T);c.fill();c.globalCompositeOperation='source-over';
+      if(!waDraw(y.on?'beaconOn':'beaconOff',y.x,y.y,70)){c.fillStyle=y.on?'#7dffe6':'#31455f';c.beginPath();c.arc(y.x,y.y,16,0,T);c.fill()}
+      if(!y.on){c.strokeStyle='rgba(125,200,255,.35)';c.lineWidth=2;c.beginPath();c.arc(y.x,y.y,70,0,T);c.stroke();c.strokeStyle='#bffff3';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(y.x,y.y,70,-Math.PI/2,-Math.PI/2+T*y.p/2.5);c.stroke()}c.restore()}}
+  else if(q.tp==='marked'){for(const e of q.mk){if(e.hp<=0||!r.foes.includes(e))continue;const y=e.y-e.r-22+Math.sin(t*5)*3;c.save();c.fillStyle='#ff8ad0';c.strokeStyle='#2a0618';c.lineWidth=2;c.beginPath();c.moveTo(e.x,y-8);c.lineTo(e.x+7,y);c.lineTo(e.x,y+8);c.lineTo(e.x-7,y);c.closePath();c.fill();c.stroke();c.globalAlpha=.6;c.strokeStyle='#ff8ad0';c.lineWidth=1.5;c.beginPath();c.arc(e.x,e.y,e.r+10,0,T);c.stroke();c.restore()}}
+  else if(q.tp==='defend'){const k=q.bhp/100;c.strokeStyle='rgba(255,180,120,.35)';c.lineWidth=2;c.setLineDash([10,10]);c.lineDashOffset=-t*30;c.beginPath();c.arc(b.x,b.y,110,0,T);c.stroke();c.setLineDash([]);
+    c.fillStyle='#0b1220';c.fillRect(b.x-50,b.y+74,100,9);c.fillStyle=k>.4?'#7dffe6':'#ff8a6a';c.fillRect(b.x-49,b.y+75,98*Math.max(0,k),7);c.fillStyle='#dffff9';c.font='bold 11px system-ui';c.textAlign='center';c.fillText(L('비콘 내구도','Beacon integrity'),b.x,b.y+97)}
+  else if(q.tp==='chase'){const dr=q.dr;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(dr.x,dr.y,2,dr.x,dr.y,40);g.addColorStop(0,'rgba(157,255,230,.8)');g.addColorStop(1,'rgba(157,255,230,0)');c.fillStyle=g;c.beginPath();c.arc(dr.x,dr.y,40,0,T);c.fill();c.restore();
+    const im=typeof HF==='function'&&HF('vfx_drone0');c.save();c.translate(dr.x,dr.y);c.rotate(Math.atan2(dr.vy,dr.vx)+Math.PI/2);if(im)fitDraw(im,0,0,44);else{c.fillStyle='#9dffe6';c.beginPath();c.arc(0,0,10,0,T);c.fill()}c.restore()}
   else if(q.tp==='guard'&&q.g&&q.g.hp>0){const e=q.g;c.strokeStyle='#ff8ad0';c.globalAlpha=.8;c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.r+16+3*Math.sin(t*6),0,T);c.stroke();c.globalAlpha=.35;c.setLineDash([6,8]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([])}
   c.restore()}
-function rtQuestHud(r,b){if(!b||!b.q)return;const q=b.q,mob=isMob(),nf=RTQ_INFO[q.tp];
-  if(q.tp==='cells'){const c2=q.cells.filter(o=>!o.got).sort((a,o)=>Math.hypot(a.x-r.p.x,a.y-r.p.y)-Math.hypot(o.x-r.p.x,o.y-r.p.y))[0];if(c2)try{edgeMark(c2,'#9dffe6','⚡')}catch{}}
-  if(q.tp==='guard'&&q.g&&q.g.hp>0)try{edgeMark(q.g,'#ff8ad0','☠')}catch{}
-  const txt=q.tp==='hold'?`${q.have.toFixed(1)}/${q.need}${L('초','s')}`:q.tp==='guard'?(q.have?L('격파','down'):L('수호체 체력 ','warden HP ')+Math.ceil(100*Math.max(0,q.g?q.g.hp/q.g.max:0))+'%'):`${q.have}/${q.need}`;
+function rtQuestHud(r,b){if(!b||!b.q)return;const q=b.q,mob=isMob(),nf=RTQ_INFO[q.tp],near=(arr)=>arr.sort((a,o)=>Math.hypot(a.x-r.p.x,a.y-r.p.y)-Math.hypot(o.x-r.p.x,o.y-r.p.y))[0];
+  try{if(q.tp==='cells'){const c2=near(q.cells.filter(o=>!o.got));if(c2)edgeMark(c2,'#9dffe6','⚡')}
+    else if(q.tp==='pylons'){const y=near(q.pyl.filter(o=>!o.on));if(y)edgeMark(y,'#9dffe6','⌖')}
+    else if(q.tp==='marked'){const e=near(q.mk.filter(o=>o.hp>0&&r.foes.includes(o)));if(e)edgeMark(e,'#ff8ad0','◆')}
+    else if(q.tp==='chase')edgeMark(q.dr,'#9dffe6','✦');
+    else if(q.tp==='guard'&&q.g&&q.g.hp>0)edgeMark(q.g,'#ff8ad0','☠');
+    else if(q.tp==='defend'||q.tp==='hold'){if(Math.hypot(b.x-r.p.x,b.y-r.p.y)>260)edgeMark(b,'#7dffe6','◆')}}catch{}
+  const txt=q.tp==='hold'||q.tp==='defend'?`${q.have.toFixed(1)}/${q.need}${L('초','s')}`+(q.tp==='defend'?L(` · 내구도 ${Math.max(0,Math.round(q.bhp))}%`,` · integrity ${Math.max(0,Math.round(q.bhp))}%`):''):q.tp==='guard'?(q.have?L('격파','down'):L('수호체 체력 ','warden HP ')+Math.ceil(100*Math.max(0,q.g?q.g.hp/q.g.max:0))+'%'):`${q.have}/${q.need}`;
   const s=`◆ ${L(nf[0],nf[1])} · ${txt}`,y=H-(mob?50:62);c.save();c.font=`900 ${mob?12:14}px system-ui`;c.textAlign='center';const w=c.measureText(s).width+26;
   c.fillStyle='#061226d8';c.strokeStyle='#7dffe6aa';c.lineWidth=1.2;c.beginPath();c.roundRect(W/2-w/2,y-17,w,24,12);c.fill();c.stroke();
   const k=q.tp==='guard'?(q.g?1-Math.max(0,q.g.hp/q.g.max):1):q.have/q.need;c.fillStyle='#7dffe633';c.beginPath();c.roundRect(W/2-w/2,y-17,w*cl(k,0,1),24,12);c.fill();c.fillStyle='#dffff9';c.fillText(s,W/2,y);c.restore()}
