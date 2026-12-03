@@ -25,7 +25,7 @@ function escortDraw(){const r=R,s=r&&r.esc;if(!s)return;const t=r.t;c.save();
   c.globalAlpha=.6+.4*Math.sin(t*4);c.strokeStyle='#7cf0ff';c.lineWidth=3;c.beginPath();c.arc(s.tx,s.ty,26,0,T);c.stroke();c.fillStyle='#7cf0ff';c.font='bold 12px system-ui';c.textAlign='center';c.fillText(L('도킹 비콘','DOCK'),s.tx,s.ty-34);
   for(const e of r.foes)if(e.raid&&e.latch){c.globalAlpha=.8;c.strokeStyle='#ff4a5a';c.lineWidth=2;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(s.x,s.y);c.stroke()}
   for(let k=0;k<5;k++){const u=(t*.8+k/5)%1;c.globalAlpha=.4*(1-u);c.fillStyle='#8a8a96';c.beginPath();c.arc(s.x-14+Math.sin(k*7)*8,s.y-10-u*40,6+u*12,0,T);c.fill()}
-  const im=A4('scn4').cargo4,a=Math.atan2(s.ty-s.y,s.tx-s.x);c.globalAlpha=1;if(im){c.save();c.translate(s.x,s.y);c.rotate(a-Math.PI);fitDraw(im,0,0,110);c.restore()}
+  const wim=typeof WA!=='undefined'&&WA.get('cargo'),im=wim||A4('scn4').cargo4,a=Math.atan2(s.ty-s.y,s.tx-s.x);c.globalAlpha=1;if(im){c.save();c.translate(s.x,s.y);c.rotate(wim?a+Math.PI/2:a-Math.PI);fitDraw(im,0,0,wim?124:110);c.restore()}
   if(Math.sin(t*10)>0){c.fillStyle='#ff4a5a';c.beginPath();c.arc(s.x,s.y-30,5,0,T);c.fill()}
   c.fillStyle='#000a';c.fillRect(s.x-40,s.y+34,80,7);c.fillStyle=s.hp>=60?'#45e3a0':'#ffb347';c.fillRect(s.x-40,s.y+34,80*cl(s.hp/100,0,1),7);c.restore()}
 function escortHud(){const r=R,s=r&&r.esc;if(!s)return;const mob=isMob(),left=Math.hypot(s.tx-s.x,s.ty-s.y)/ESC_SPD;c.save();c.textAlign='center';c.fillStyle='#ffb347';c.font=`bold ${mob?14:17}px system-ui`;
