@@ -49,6 +49,7 @@ block36 = open('/home/claude/scripts/roundS_block.js', encoding='utf-8').read()
 block37 = open('/home/claude/scripts/roundT_block.js', encoding='utf-8').read()
 block38 = open('/home/claude/scripts/roundU_block.js', encoding='utf-8').read()
 block39 = open('/home/claude/scripts/roundV_block.js', encoding='utf-8').read()
+block40 = open('/home/claude/scripts/roundW_block.js', encoding='utf-8').read()
 block24 = open('/home/claude/scripts/roundH_block.js', encoding='utf-8').read()
 block7 = open('/home/claude/scripts/gcoin_block.js', encoding='utf-8').read()
 block6 = open('/home/claude/scripts/gno_block.js', encoding='utf-8').read()
@@ -306,7 +307,7 @@ rep("if(biome===0){dot(X,Y,10+mod(v,14),'#415469');dot(X+3,Y+2,9+mod(v,12),'#263
 # 23) 성계 결정 영구 이동 속도
 rep("s=spd(r.ship)*(1+.055*v[1]+.04*r.lv[16])","s=spd(r.ship)*(1+.055*v[1]+.04*r.lv[16])*(1+(r.permSpd||0))")
 # 15) 추가 코드 블록 (마지막 home() 호출 전)
-rep("\ndesc[0]=['기수 방향 관통 광선'", block8 + block10 + block + block2 + block3 + block4 + block5 + block6 + block7 + block9 + block11 + block12 + block13 + block14 + block15 + block16 + block17 + block18 + block19 + block20 + block21 + block22 + block23 + block24 + block25 + block26 + block27 + block28 + block29 + block30 + block31 + block32 + block33 + block34 + block35 + block36 + block37 + block38 + block39 + "\ndesc[0]=['기수 방향 관통 광선'")
+rep("\ndesc[0]=['기수 방향 관통 광선'", block8 + block10 + block + block2 + block3 + block4 + block5 + block6 + block7 + block9 + block11 + block12 + block13 + block14 + block15 + block16 + block17 + block18 + block19 + block20 + block21 + block22 + block23 + block24 + block25 + block26 + block27 + block28 + block29 + block30 + block31 + block32 + block33 + block34 + block35 + block36 + block37 + block38 + block39 + block40 + "\ndesc[0]=['기수 방향 관통 광선'")
 # 24) 휴대폰(가로 길쭉한 화면): 논리 화면 폭을 기기 비율에 맞춰 넓힘(840~1000) → 아이폰 가로에서 양옆 검은 띠·작게 보이는 문제 완화. PC는 840 그대로
 assert html.count("W=840,H=460")==1
 html=html.replace("W=840,H=460","W=(()=>{try{if(matchMedia('(pointer:coarse)').matches){const a=Math.max(screen.width,screen.height)/Math.max(1,Math.min(screen.width,screen.height));const w=Math.round(Math.min(1000,Math.max(840,460*a)));document.documentElement.style.setProperty('--ar',String(w/460));return w}}catch{}return 840})(),H=460")

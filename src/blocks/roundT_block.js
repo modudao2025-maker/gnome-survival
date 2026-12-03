@@ -6,13 +6,13 @@
    4) 보상은 아래 홀로 슬롯에 도킹 · 글리치 타이틀 */
 const JP_URL={c:'./assets/cine/rift_vault_closed.jpg',o:'./assets/cine/rift_vault_open.jpg'},JP_CDN={c:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/1be0b43d-ad54-4ec0-9b12-d686cfdbe539.jpg',o:'https://d2ol7oe51mr4n9.cloudfront.net/user_3CLYOy400jnjvuWilYtJEJivOfO/ffbf4aa1-0bf6-46fe-99a0-43a990698cc5.jpg'},JP_IMG={};
 function jpPreload(){for(const k in JP_URL){if(JP_IMG[k])continue;const im=new Image();im.decoding='async';im.onerror=()=>{if(im.src.indexOf('cloudfront')<0)im.src=JP_CDN[k]};im.src=JP_URL[k];JP_IMG[k]=im}}
-setTimeout(jpPreload,4000);
-function jpCine(prize,d,done){jpPreload();const useImg=['c','o'].every(k=>JP_IMG[k]&&JP_IMG[k].complete&&JP_IMG[k].naturalWidth>0);const big=prize==='jackpot',T=big?6.6:3.4,r=R,gold=Math.round(300+(r?r.t:0)*.6),calm=typeof optGet==='function'&&optGet('calm');
-  const cv=document.createElement('canvas'),W=Math.min(420,Math.round(innerWidth*.86)),H=Math.round(W*1.18);cv.width=W*2;cv.height=H*2;cv.className='jpcv';cv.style.width=W+'px';cv.style.height=H+'px';
+setTimeout(jpPreload,1500);
+function jpCine(prize,d,done){jpPreload();const imgOK=()=>['c','o'].every(k=>JP_IMG[k]&&JP_IMG[k].complete&&JP_IMG[k].naturalWidth>0);let useImg=imgOK();const big=prize==='jackpot',T=big?6.6:3.4,r=R,gold=Math.round(300+(r?r.t:0)*.6),calm=typeof optGet==='function'&&optGet('calm');
+  const cv=document.createElement('canvas'),lowH=innerHeight<560,H=lowH?Math.max(170,Math.min(300,innerHeight-96)):Math.round(Math.min(420,innerWidth*.86)*1.18),W=lowH?Math.round(Math.min(innerWidth*.5,H*1.5)):Math.min(420,Math.round(innerWidth*.86));cv.width=W*2;cv.height=H*2;cv.className='jpcv';cv.style.width=W+'px';cv.style.height=H+'px';
   const res=document.createElement('div');res.className='jpres';res.id='jpres';const hint=document.createElement('small');hint.className='jphint';hint.textContent=L('화면을 누르면 건너뛰기','Tap to skip');d.append(cv,hint,res);
   const g=cv.getContext('2d');g.scale(2,2);const cx=W/2,cy=H*.44,vault=HF('jp_chest')||lootArt(5),TT=Math.PI*2;
-  const icon=k=>k==='vault'?lootArt(5):k==='bomb'?(HF('item_grenade')||null):null,emo={coin:'₿',heal:'✚',bomb:'💣',vault:'🎁'},emoCol={coin:'#ffd24a',heal:'#5dff9a'};
-  const rewards={jackpot:['vault','coin','heal','bomb','vault'],items:['vault','vault','vault'],gold:['coin'],heal:['heal'],bomb:['bomb']}[prize];
+  const icon=k=>typeof k==='string'&&k.startsWith('evo:')?(HF('item'+k.slice(4))||lootArt(5)):k==='vault'?lootArt(5):k==='bomb'?(HF('item_grenade')||null):null,emo={coin:'₿',heal:'✚',bomb:'💣',vault:'🎁'},emoCol={coin:'#ffd24a',heal:'#5dff9a'};
+  const rewards=(jpCine.rw&&jpCine.rw.length?jpCine.rw.slice(0,7):{jackpot:['vault','coin','heal','bomb','vault'],items:['vault','vault','vault'],gold:['coin'],heal:['heal'],bomb:['bomb']}[prize]);
   const pool=[];for(let i=0;i<52;i++)if(HF('item'+i))pool.push(HF('item'+i));
   const orbs=[...Array(big?9:5)].map((_,i)=>({o:i%3,ph:i/(big?9:5)*TT,im:pool.length?pool[Math.floor(Math.random()*pool.length)]:null}));
   const shards=[],segs=[],codes=[...Array(10)].map((_,i)=>({x:i<5?14+i*9:W-14-(i-5)*9,y:Math.random()*H,v:40+Math.random()*60}));
@@ -21,7 +21,7 @@ function jpCine(prize,d,done){jpPreload();const useImg=['c','o'].every(k=>JP_IMG
   const hex=(x,y,rad,rot)=>{g.beginPath();for(let k=0;k<6;k++){const a=rot+k*TT/6;k?g.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad):g.moveTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}g.closePath()};
   function glitch(s,x,y,size,col){g.font=`900 ${size}px ui-monospace,Consolas,monospace`;g.textAlign='center';const j=calm?0:(Math.random()<.3?2:0);g.globalCompositeOperation='lighter';g.fillStyle='#ff3ea566';g.fillText(s,x-2-j,y);g.fillStyle='#3ef0ff66';g.fillText(s,x+2+j,y);g.globalCompositeOperation='source-over';g.fillStyle=col;g.fillText(s,x,y)}
   function drawIcon(k,x,y,s){const im=icon(k);if(im){const sc=s/Math.max(im.width,im.height);g.drawImage(im,x-im.width*sc/2,y-im.height*sc/2,im.width*sc,im.height*sc)}else{g.font=`900 ${s*.8}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=emoCol[k]||'#fff';g.fillText(emo[k]||'✦',x,y+1);g.textBaseline='alphabetic'}}
-  function frame(now){if(!cv.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;let t=(now-t0)/1000;if(skip){t0-=(T-t)*1000;t=T;skip=false}
+  function frame(now){if(!cv.isConnected)return;if(!useImg&&!opened)useImg=imgOK();const dt=Math.min(.05,(now-last)/1000);last=now;let t=(now-t0)/1000;if(skip){t0-=(T-t)*1000;t=T;skip=false}
     const bg=g.createRadialGradient(cx,cy,10,cx,cy,H*.8);bg.addColorStop(0,'#14204a');bg.addColorStop(1,'#050814');g.fillStyle=bg;g.fillRect(0,0,W,H);
     if(useImg){const cover=(im,z,ox,oy,a)=>{const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;g.globalAlpha=a;g.drawImage(im,cx-w/2+ox,H/2-h/2+oy,w,h);g.globalAlpha=1};
       const sh=(!calm&&t>op&&t<op+.45)?(1-(t-op)/.45)*7:0,ox=(Math.random()-.5)*sh,oy=(Math.random()-.5)*sh;
@@ -53,7 +53,7 @@ function jpCine(prize,d,done){jpPreload();const useImg=['c','o'].every(k=>JP_IMG
     }
     for(const s of shards){const dr=Math.pow(.12,dt);s.vx*=dr;s.vy*=dr;s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=dt*4;s.l-=dt*.32;if(s.l>0){g.save();g.translate(s.x,s.y);g.rotate(s.rot);g.globalAlpha=Math.min(1,s.l*1.5);g.fillStyle=s.col;g.beginPath();g.moveTo(0,-6);g.lineTo(3,0);g.lineTo(0,6);g.lineTo(-3,0);g.closePath();g.fill();g.restore()}}g.globalAlpha=1;
     if(t>op&&(prize==='gold'||big)){const p2=Math.min(1,(t-op)/(T-op-1)),v=Math.round(gold*p2),sc=p2<1?String(v).split('').map(ch=>Math.random()<.25?'0123456789'[Math.floor(Math.random()*10)]:ch).join(''):String(v);g.fillStyle='#04121acc';g.strokeStyle='#ffd24a';g.lineWidth=1.5;g.beginPath();g.roundRect(cx-70,H-112,140,30,8);g.fill();g.stroke();glitch(`+${sc} ₿`,cx,H-91,18,'#ffe58a')}
-    if(t>T-1.1){const k=Math.min(1,(t-(T-1.1))/.5),n=rewards.length,sw=Math.min(62,(W-30)/n-8),y0=H-46;rewards.forEach((rw,i)=>{const x=cx+(i-(n-1)/2)*(sw+8);g.fillStyle='#0a1a2ecc';g.strokeStyle='#4ff0d0';g.lineWidth=1.5;g.beginPath();g.roundRect(x-sw/2,y0-sw/2+4,sw,sw-8,8);g.fill();g.stroke();const yy=cy+(y0-cy)*k;g.globalAlpha=k;drawIcon(rw,x,yy,sw*.62);g.globalAlpha=1});
+    if(t>T-1.1){const k=Math.min(1,(t-(T-1.1))/.5),n=rewards.length,sw=Math.min(62,(W-30)/n-8),y0=H-46;rewards.forEach((rw,i)=>{const x=cx+(i-(n-1)/2)*(sw+8);const isEvo=typeof rw==='string'&&rw.startsWith('evo:');g.fillStyle=isEvo?'#2a1d05dd':'#0a1a2ecc';g.strokeStyle=isEvo?'#ffd24a':'#4ff0d0';g.lineWidth=isEvo?2.5:1.5;g.beginPath();g.roundRect(x-sw/2,y0-sw/2+4,sw,sw-8,8);g.fill();g.stroke();const yy=cy+(y0-cy)*k;g.globalAlpha=k;drawIcon(rw,x,yy,sw*.62);g.globalAlpha=1});
       glitch(big?'JACKPOT':L('해독 성공','DECRYPTED'),cx,34,big?28:20,big?'#ffe58a':'#d8fff6')}
     else if(t>op)glitch(L('리프트 개방','RIFT OPEN'),cx,34,18,'#d8fff6');
     if(t>=T&&!ended){ended=true;hint.remove();done()}
@@ -65,5 +65,6 @@ jpOpen=function(g){const r=R;mode='chest';keys.clear();const roll=Math.random(),
   jpCine(prize,d,()=>{try{jpGrant(prize,d)}catch(err){console.error(err);close();resumePlay()}})};
 {const st=document.createElement('style');st.textContent=`
 .jpcv{display:block;margin:6px auto 4px;border-radius:12px;border:1px solid #4ff0d055;box-shadow:0 0 22px #4ff0d033;cursor:pointer;max-width:100%}
-.jphint{display:block;text-align:center;color:#8fb0c8}.jpdlg .jpres{text-align:center;margin:6px 0}`;document.head.append(st)}
+.jphint{display:block;text-align:center;color:#8fb0c8}
+@media (max-height:560px){#pop.jpdlg{display:grid;grid-template-columns:auto minmax(150px,1fr);column-gap:12px;align-items:center}#pop.jpdlg h2{display:none}#pop.jpdlg .jpcv{grid-row:1/5;margin:0}#pop.jpdlg .jphint{font-size:11px}#pop.jpdlg .jpres{font-size:13px;line-height:1.35;text-align:left}}.jpdlg .jpres{text-align:center;margin:6px 0}`;document.head.append(st)}
 /* ===== END ROUND T BLOCK ===== */
