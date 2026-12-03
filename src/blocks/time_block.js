@@ -1,8 +1,8 @@
 
 /* ===== 20분 본편 : 같은 게임 속도로 진행 곡선만 20분에 맞춤. 예전 30분 진행 중 세이브는 그 길이 그대로 ===== */
-const CAMPAIGN=1200,OVERTIME=180,BOSS_T=900,HOLE_T=1200,HOLE2_T=1380,HOLE3_T=1500; // 20분 본편: 최종 보스 15:00 · 종말 특이점 20:00 · 23:00 1마리 추가 · 25:00 이길 수 없는 붕괴 특이점 추가 · 20:00 안에 결과 화면
+const CAMPAIGN=1200,OVERTIME=180,BOSS_T=780,HOLE_T=900,HOLE2_T=1020,HOLE3_T=1140; /* 15분 본편: 보스 13:00 · 종말 특이점 15:00 */ // 20분 본편: 최종 보스 15:00 · 종말 특이점 20:00 · 23:00 1마리 추가 · 25:00 이길 수 없는 붕괴 특이점 추가 · 20:00 안에 결과 화면
 const HOLE_HP=14000; // 20분 본편의 종말 특이점: 무기 진화를 갖추면 20:00~23:00 사이 격파 가능 (측정: 진화 시 2분 피해 1.7만~2.7만, 미진화 0.4만 안팎) (30분 진행·훈련은 기존 16000)
-const bossT=()=>runDur()===CAMPAIGN?BOSS_T:runDur(),holeT=()=>runDur()===CAMPAIGN?HOLE_T:runDur()+OVERTIME,endT=()=>runDur()===CAMPAIGN?(R&&(R.boss||R.cleared||R.t>=BOSS_T)?1560:BOSS_T):runDur()+OVERTIME; // 본편 표시 끝 = 26:00 행성 붕괴 // 예전 30분 진행은 기존 시점 그대로
+const bossT=()=>runDur()===CAMPAIGN?BOSS_T:runDur(),holeT=()=>runDur()===CAMPAIGN?HOLE_T:runDur()+OVERTIME,endT=()=>runDur()===CAMPAIGN?(R&&(R.hole||R.cleared||R.t>=HOLE_T)?1260:HOLE_T):runDur()+OVERTIME; // 본편 표시 끝 = 26:00 행성 붕괴 // 예전 30분 진행은 기존 시점 그대로
 function runDur(){return R&&R.dur?R.dur:1800}
 function prog(t){if(drill)return Math.min(1,t/90);const D=runDur();if(D!==CAMPAIGN)return Math.min(1,t/D);
   return t<300?t/1800:Math.min(1,1/6+(t-300)/(BOSS_T-300)*(5/6))} // 처음 5분은 이전 곡선과 같고, 최종 보스 등장(15:00)에 최종 난이도 도달

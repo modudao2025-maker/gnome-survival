@@ -4,8 +4,8 @@
 {const base=modal;modal=function(...a){const d=base(...a);try{d.classList.remove('jpdlg')}catch{}return d}}
 /* -- 1) 15:00 최종 보스: 10:00 경고 · 13:00 재경고 (HUD 목표 시간은 time 블록에서 15:00) -- */
 {const base=ambushTick;ambushTick=function(dt){const res=base(dt);try{const r=R;if(r&&!drill&&!r.ended&&!r.boss&&runDur()===CAMPAIGN){
-  if(r.t>=600&&!r.w10){r.w10=true;qBanner(L('⚠ 최종 보스 접근 중','⚠ Final boss inbound'),L('5분 뒤 15:00에 나타납니다 · 장비를 정비하세요','Arrives at 15:00 · 5 minutes to gear up'),'#ff8a6a',4.5);try{play('Boss_Alert',.4,.5)}catch{}}
-  if(r.t>=780&&!r.w13){r.w13=true;qBanner(L('⚠ 최종 보스까지 2분','⚠ Final boss in 2 min'),L('진화 상자를 놓치지 마세요','Grab your evolution vaults'),'#ff8a6a',3.5)}}}catch(err){console.error(err)}return res}}
+  if(r.t>=600&&!r.w10){r.w10=true;qBanner(L('⚠ 최종 보스 접근 중','⚠ Final boss inbound'),L('3분 뒤 13:00에 나타납니다 · 장비를 정비하세요','Arrives at 13:00 · 3 minutes to gear up'),'#ff8a6a',4.5);try{play('Boss_Alert',.4,.5)}catch{}}
+  if(r.t>=720&&!r.w13){r.w13=true;qBanner(L('⚠ 최종 보스까지 1분','⚠ Final boss in 1 min'),L('진화 상자를 놓치지 마세요','Grab your evolution vaults'),'#ff8a6a',3.5)}}}catch(err){console.error(err)}return res}}
 /* -- 2) 기체 기본무기: 새 무기를 기체 특성에 맞게 배정 -- */
 try{[[10,49],[29,49],[19,39],[11,38],[28,37]].forEach(([s,w])=>{if(ships[s]&&names[w])fixed[s]=w})}catch(err){console.error(err)}
 /* -- 5) 잭팟: 따로 떨어지는 황금 상자 없음. 일반 보물상자를 열 때 희귀하게 터짐 (출격당 최대 2번) -- */
