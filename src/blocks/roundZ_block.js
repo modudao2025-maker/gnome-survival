@@ -65,7 +65,7 @@ function evoActive(r){if(typeof cbGas!=='undefined'&&cbGas)return (r.lv[51]||0)>
   const s=r&&r.esc;if(s){const raid=r.foes.filter(e=>e.raid&&e.hp>0).length;if(raid){c.save();c.font='900 11px system-ui';c.textAlign='center';c.fillStyle='#ffb0a0';c.fillText(L(`⚠ 약탈자 ${raid}`,`⚠ Raiders ${raid}`),s.x,s.y+62);c.restore()}}}catch{}return res}}
 
 /* ---- 5) 수류탄: PC에서도 마우스로 — 오른쪽 아래 💣 상자를 클릭하거나, 화면에서 오른쪽 클릭 ---- */
-{const cv=$('space');if(cv){const inBox=ev=>{const b=cv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*W,y=(ev.clientY-b.top)/b.height*H;return x>W-150&&y>H-52};
+{const cv=$('space');if(cv){const inBox=ev=>{const b=cv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*W,y=(ev.clientY-b.top)/b.height*H;return x>W-84&&y>H-92};
   cv.addEventListener('pointerdown',ev=>{const r=R;if(!r||mode!=='play'||!(r.gren>0)||mmMobile())return;if(ev.button===0&&inBox(ev)){ev.preventDefault();ev.stopPropagation();grenThrow()}},true);
   cv.addEventListener('contextmenu',ev=>{const r=R;if(!r||mode!=='play')return;ev.preventDefault();if(r.gren>0)grenThrow()});
   cv.addEventListener('pointermove',ev=>{const r=R;cv.style.cursor=r&&mode==='play'&&r.gren>0&&!mmMobile()&&inBox(ev)?'pointer':''})}}

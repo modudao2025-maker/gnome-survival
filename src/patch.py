@@ -54,6 +54,7 @@ block41 = open('/home/claude/scripts/roundX_block.js', encoding='utf-8').read()
 block42 = open('/home/claude/scripts/roundY_block.js', encoding='utf-8').read()
 block43 = open('/home/claude/scripts/roundZ_block.js', encoding='utf-8').read()
 block44 = open('/home/claude/scripts/vrace_block.js', encoding='utf-8').read()
+block45 = open('/home/claude/scripts/roundZ3_block.js', encoding='utf-8').read()
 block24 = open('/home/claude/scripts/roundH_block.js', encoding='utf-8').read()
 block7 = open('/home/claude/scripts/gcoin_block.js', encoding='utf-8').read()
 block6 = open('/home/claude/scripts/gno_block.js', encoding='utf-8').read()
@@ -311,7 +312,7 @@ rep("if(biome===0){dot(X,Y,10+mod(v,14),'#415469');dot(X+3,Y+2,9+mod(v,12),'#263
 # 23) 성계 결정 영구 이동 속도
 rep("s=spd(r.ship)*(1+.055*v[1]+.04*r.lv[16])","s=spd(r.ship)*(1+.055*v[1]+.04*r.lv[16])*(1+(r.permSpd||0))")
 # 15) 추가 코드 블록 (마지막 home() 호출 전)
-rep("\ndesc[0]=['기수 방향 관통 광선'", block8 + block10 + block + block2 + block3 + block4 + block5 + block6 + block7 + block9 + block11 + block12 + block13 + block14 + block15 + block16 + block17 + block18 + block19 + block20 + block21 + block22 + block23 + block24 + block25 + block26 + block27 + block28 + block29 + block30 + block31 + block32 + block33 + block34 + block35 + block36 + block37 + block38 + block39 + block40 + block41 + block42 + block44 + block43 + "\ndesc[0]=['기수 방향 관통 광선'")
+rep("\ndesc[0]=['기수 방향 관통 광선'", block8 + block10 + block + block2 + block3 + block4 + block5 + block6 + block7 + block9 + block11 + block12 + block13 + block14 + block15 + block16 + block17 + block18 + block19 + block20 + block21 + block22 + block23 + block24 + block25 + block26 + block27 + block28 + block29 + block30 + block31 + block32 + block33 + block34 + block35 + block36 + block37 + block38 + block39 + block40 + block41 + block42 + block44 + block43 + block45 + "\ndesc[0]=['기수 방향 관통 광선'")
 # 24) 휴대폰(가로 길쭉한 화면): 논리 화면 폭을 기기 비율에 맞춰 넓힘(840~1000) → 아이폰 가로에서 양옆 검은 띠·작게 보이는 문제 완화. PC는 840 그대로
 assert html.count("W=840,H=460")==1
 html=html.replace("W=840,H=460","W=(()=>{try{if(matchMedia('(pointer:coarse)').matches){const a=Math.max(screen.width,screen.height)/Math.max(1,Math.min(screen.width,screen.height));const w=Math.round(Math.min(1000,Math.max(840,460*a)));document.documentElement.style.setProperty('--ar',String(w/460));return w}}catch{}return 840})(),H=460")
@@ -322,8 +323,11 @@ rep("if(X < -115||X>W+115||Y< -90||Y>H+90)continue;c.save();c.translate(X,Y);c.g
 rep("if(i>=28&&i!==36)return false;if(isAcc(i))return a<5&&(source!=='draft'||i===36||","if(i>=28&&i<36)return false;if(isAcc(i))return a<7&&(source!=='draft'||i===36||i>=46||")
 rep("(as<5||dropA()>0))out.push({i,from:0,to:1,isNew:true,full:as>=5})","(as<7||dropA()>0))out.push({i,from:0,to:1,isNew:true,full:as>=7})")
 rep("if((source!=='draft'||i===ARMOR||formula","if((source!=='draft'||i===ARMOR||i>=46||formula")
+# 28) 무기 6칸
+rep("return WPN.includes(i)&&!R.lv[EVO[WPN.indexOf(i)]]&&w<5&&","return WPN.includes(i)&&!R.lv[EVO[WPN.indexOf(i)]]&&w<6&&")
+rep("for(let group of [false,true]){let idx=0,y=group?H-58:33;for(let i of (group?ACC:[...WPN,...EVO])){let v=r.lv[i];if(!v)continue;let x=8+idx++*48;c.fillStyle='#10192ee0';c.fillRect(x,y,45,25);c.save();c.translate(x+1,y+1);c.scale(.5,.5);if((i===0||i===6)&&artReady(i?'trident':'lance')){c.translate(22,22);c.rotate(Math.PI/4);c.scale(.9,.9);blit(i?'trident':'lance')}else if(iconArt(i))fitDraw(iconArt(i),22,22,40);else{c.strokeStyle=colors[i];c.lineWidth=3;c.stroke(new Path2D(paths[i]))}c.restore();c.fillStyle='#fff';c.fillText(v,x+28,y+18)}}",'gearHud(r);')
 html=html.replace("L('액세서리 5칸 가득 · 교체할 액세서리 선택','Accessory slots full · choose one to replace')","L('액세서리 7칸 가득 · 교체할 액세서리 선택','Accessory slots full · choose one to replace')")
-html=html.replace("L('무기 5칸 · 액세서리 5칸. 발견한 액세서리만 강화 후보가 됩니다.','5 weapon + 5 accessory slots. Only discovered accessories enter this draft.')","L('무기 5칸 · 액세서리 7칸. 발견한 액세서리만 강화 후보가 됩니다.','5 weapon + 7 accessory slots. Only discovered accessories enter this draft.')")
+html=html.replace("L('무기 5칸 · 액세서리 5칸. 발견한 액세서리만 강화 후보가 됩니다.','5 weapon + 5 accessory slots. Only discovered accessories enter this draft.')","L('무기 6칸 · 액세서리 7칸. 발견한 액세서리만 강화 후보가 됩니다.','6 weapon + 7 accessory slots. Only discovered accessories enter this draft.')")
 rep("ids=[...sample3(WPN.filter(i=>i<28)),","ids=[...sample3(WPN.filter(i=>i<28||i>36)),")
 rep("const pool=WPN.filter(i=>i<28&&!r.lv[i]","const pool=WPN.filter(i=>(i<28||i>36)&&!r.lv[i]")
 rep("if(accOwned<5&&pool.length","if(accOwned<7&&pool.length")

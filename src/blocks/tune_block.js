@@ -43,7 +43,7 @@ function takeBoost(k){const r=R;if(!r||!r.choice||mode!=='pick')return;r.boosts?
 /* --- 6) 지도 장비: 출격 시작 무기 5 + 액세서리 5(기존 3+3), 무기 신호도 주기적으로 --- */
 function weaponSupply(){const r=R;if(drill||r.ended||!r.sites)return;r.wpnT??=95;if(r.t<r.wpnT)return;r.wpnT=r.t+80;
   const owned=slot(WPN)+slot(EVO),onMap=new Set(r.sites.filter(s=>!s.used&&s.id>=0).map(s=>s.id));
-  if(owned>=5||r.sites.filter(s=>!s.used&&s.id>=0&&!isAcc(s.id)&&distance(s,r.p)<700).length>=2)return;
+  if(owned>=6||r.sites.filter(s=>!s.used&&s.id>=0&&!isAcc(s.id)&&distance(s,r.p)<700).length>=2)return;
   const pool=WPN.filter(i=>i<28&&!r.lv[i]&&!r.lv[EVO[WPN.indexOf(i)]]&&!onMap.has(i));if(!pool.length)return;
   const id=pool[Math.floor(rand(pool.length))],a=rand(T),d=300+rand(220);r.sites.push({id,x:r.p.x+Math.cos(a)*d,y:r.p.y+Math.sin(a)*d,used:false,fresh:r.t});warn(`무기 신호: ${names[id][0]}`,`Weapon signal: ${names[id][1]}`)}
 {const base=battleTick;battleTick=function(dt){base(dt);weaponSupply()}}

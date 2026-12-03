@@ -154,5 +154,5 @@ function evHud(){const r=R;if(!r||mode!=='play'&&mode!=='pause')return;const mob
   c.restore();cmdHud()}
 {const base=alertBanner;alertBanner=function(){base();evHud()}}
 /* 숨겨진 구역의 적: 같은 종류라도 금빛 테두리로 구별 */
-{const base=drawFoeArt;drawFoeArt=function(e,p){const ok=base(e,p);if(e.hidden){c.save();c.strokeStyle='#ffd76a';c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.r*1.3,0,T);c.stroke();c.restore()}return ok}}
+{const base=drawFoeArt;drawFoeArt=function(e,p){const ok=base(e,p);return ok}}
 /* ===== END EVENT BLOCK ===== */

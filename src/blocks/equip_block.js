@@ -15,7 +15,7 @@ function equipCands(source){const out=[],ws=slot(WPN)+slot(EVO),as=slot(ACC);
     if(v>0){if(v<maxLv(i))out.push({i,from:v,to:v+1,isNew:false,full:false});continue}
     if(EXCL(i))continue;
     if(isAcc(i)){if((source!=='draft'||i===ARMOR||formula.some(([w,a,e])=>a===i&&R.lv[w]>0&&!R.lv[e]))&&(as<5||dropA()>0))out.push({i,from:0,to:1,isNew:true,full:as>=5});continue} // 새 액세서리: 지도·상자, 또는 이미 가진 무기의 짝이면 레벨업에도
-    if(WPN.includes(i)&&!R.lv[EVO[WPN.indexOf(i)]]&&(source!=='draft'||!MAPONLY.includes(i))&&(ws<5||dropW()>0))out.push({i,from:0,to:1,isNew:true,full:ws>=5})}
+    if(WPN.includes(i)&&!R.lv[EVO[WPN.indexOf(i)]]&&(source!=='draft'||!MAPONLY.includes(i))&&(ws<6||dropW()>0))out.push({i,from:0,to:1,isNew:true,full:ws>=6})}
   return out}
 function equipCard(parent,i,fn,source){const c=equipCands(source||'draft').find(x=>x.i===i),v=R.lv[i];
   const lvTxt=c&&c.isNew?L('신규 · Lv1','New · Lv1'):`Lv${v} → Lv${v+1}`,kind=isAcc(i)?L('액세서리','Accessory'):L('무기','Weapon');
@@ -36,7 +36,7 @@ function newPreview(id){const out=[];for(const [w,a,e] of formula){if(a<0||R.lv[
     out.push(L(`조합 완성: ${nm(names[w])} + ${nm(names[a])} → ${nm(names[e])}`,`Completes combo: ${nm(names[w])} + ${nm(names[a])} → ${nm(names[e])}`)+` (${lvOf(o)} ${L('보유','owned')}`+(need.length?' · '+need.join(', ')+L(' 더 필요',' to go'):'')+')')}
   return out}
 function replaceFlow(newId,back,apply){const tok=++equipTok,isA=isAcc(newId),list=(isA?ACC:[...WPN,...EVO]).filter(i=>R.lv[i]>0);
-  const d=modal(isA?L('액세서리 5칸 가득 · 교체할 액세서리 선택','Accessory slots full · choose one to replace'):L('무기 5칸 가득 · 교체할 무기 선택','Weapon slots full · choose one to replace'),
+  const d=modal(isA?L('액세서리 5칸 가득 · 교체할 액세서리 선택','Accessory slots full · choose one to replace'):L('무기 6칸 가득 · 교체할 무기 선택','Weapon slots full · choose one to replace'),
     L(`새 장비: ${nm(names[newId])} Lv1. [교체하기]를 눌러야만 버립니다. 버린 장비는 나중에 다시 얻으면 Lv1부터 시작합니다.`,`New: ${nm(names[newId])} Lv1. Nothing is dropped until you press [Replace]. Dropped gear restarts at Lv1 if found again.`));
   const pv=newPreview(newId),np=document.createElement('p');np.className='swapnew';np.innerHTML=icon(newId)+`<span><b>${nm(names[newId])} · ${L('신규 Lv1','new Lv1')}</b><small>${pv.length?pv.join('<br>'):L('보유 중인 짝 없음 · 새로 조합을 시작합니다','No owned pair · starts a new combo')}</small></span>`;d.append(np);
   const st=document.createElement('div');st.className='vertical swaplist';d.append(st);let sel=-1;

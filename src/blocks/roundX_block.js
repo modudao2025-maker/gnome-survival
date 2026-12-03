@@ -61,7 +61,7 @@ const RTQ_INFO={hold:['신호 유지','Hold the signal','비콘 곁(빛나는 �
   cells:['에너지 전지 회수','Recover power cells','흩어진 전지 3개를 주워 오세요','Pick up the 3 scattered cells'],
   guard:['수호체 격파','Destroy the warden','비콘을 붙잡은 수호체를 쓰러뜨리세요','Defeat the warden holding the beacon'],
   pylons:['중계탑 3개 가동','Power 3 relays','주변 중계탑 위에 잠시 머물러 켜세요','Hover over each relay to power it'],
-  marked:['표적 사냥','Hunt the marked','◆ 표시가 붙은 사냥꾼 5마리를 처치하세요','Defeat the 5 marked hunters'],
+  marked:['표적 사냥','Hunt the marked','◆ 표시 사냥꾼 5마리가 하나씩 나타납니다 · 모두 처치','5 marked hunters appear one by one · defeat them all'],
   defend:['비콘 방어','Defend the beacon','20초 동안 비콘에 달라붙는 적을 막으세요','Keep enemies off the beacon for 20 s'],
   chase:['신호 드론 포획','Catch the signal drone','도망치는 드론에 3번 닿으세요','Touch the fleeing drone 3 times']};
 const RTQ_POOL=['hold','cells','pylons','marked','defend','chase'];
@@ -69,7 +69,7 @@ function rtQuestStart(r,b){const i=r.route.i,mob=isMob();let tp;if(b.type==='cor
   if(tp==='hold')q.need=mob?10:12;
   else if(tp==='cells'){q.need=3;const a0=rand(T);q.cells=[0,1,2].map(k=>{const a=a0+k*T/3+rtRnd(-.3,.3),d=rtRnd(360,520);return {x:b.x+Math.cos(a)*d,y:b.y+Math.sin(a)*d,got:false}})}
   else if(tp==='pylons'){q.need=3;const a0=rand(T);q.pyl=[0,1,2].map(k=>{const a=a0+k*T/3;return {x:b.x+Math.cos(a)*280,y:b.y+Math.sin(a)*280,p:0,on:false}})}
-  else if(tp==='marked'){q.need=5;q.mk=[];for(let k=0;k<5;k++){const e=spawn3(0);if(!e)continue;const a=k/5*T+rand(.5),d=rtRnd(300,520);e.x=b.x+Math.cos(a)*d;e.y=b.y+Math.sin(a)*d;e.hp=e.max=Math.round(e.max*(3+i*.3));e.rtMark=true;e.r=(e.r||12)*1.25;q.mk.push(e)}q.need=q.mk.length||1}
+  else if(tp==='marked'){q.need=5;q.mk=[];q.mkN=0;q.mkT=1.2}
   else if(tp==='defend'){q.need=20;q.bhp=100}
   else if(tp==='chase'){q.need=3;q.dr={x:b.x+120,y:b.y,vx:0,vy:0,jt:0}}
   else{q.need=1;const e=spawn3(1);if(e){const a=rand(T);e.x=b.x+Math.cos(a)*90;e.y=b.y+Math.sin(a)*90;e.hp=e.max=Math.round(e.max*(2.2+i*.25));e.warden=true;q.g=e}else q.need=0}
@@ -82,7 +82,8 @@ function rtQuestTick(r,b,d,dt){const q=b.q,p=r.p;if(!q){if(d<RT_R*1.8&&!(r.boss&
     if(q.sp<=0&&!busy){q.sp=2.2;const c2=q.cells.find(o=>!o.got);if(c2)ring(2,200,0,c2.x,c2.y)}}
   else if(q.tp==='pylons'){for(const y of q.pyl){if(y.on)continue;if(Math.hypot(y.x-p.x,y.y-p.y)<70){y.p+=dt;if(y.p>=2.5){y.on=true;q.have++;effect(y.x,y.y,60,'#7dffe6');try{play('Evolution_Success',.25,.3)}catch{}r.notice=L(`중계탑 ${q.have}/3 가동`,`Relay ${q.have}/3 online`);r.until=r.t+2}}else y.p=Math.max(0,y.p-dt*.5)}
     if(q.sp<=0&&!busy){q.sp=1.6;const y=q.pyl.find(o=>!o.on);if(y)ring(2,240,0,y.x,y.y)}}
-  else if(q.tp==='marked'){q.have=q.mk.filter(e=>e.hp<=0||!r.foes.includes(e)).length;for(const e of q.mk){if(e.hp<=0)continue;const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;if(dd<260){e.x+=dx/dd*70*dt;e.y+=dy/dd*70*dt}}
+  else if(q.tp==='marked'){q.mkT-=dt;if(q.mkN<q.need&&q.mkT<=0){q.mkT=4.5;q.mkN++;const n0=r.foes.length;spawn3(1);const e=r.foes.length>n0?r.foes[n0]:null;if(e){const a=rand(T),dd=rtRnd(560,700);e.x=p.x+Math.cos(a)*dd;e.y=p.y+Math.sin(a)*dd;e.hp=e.max=Math.round(e.max*(1.7+r.route.i*.12));e.armor=Math.max(e.armor||0,.3);e.rtMark=true;e.mkIn=1.2;q.mk.push(e);try{qBanner(L(`◆ 표적 ${q.mkN}/${q.need} 출현`,`◆ Hunter ${q.mkN}/${q.need} appeared`),L('화살표 방향 · 붙잡으면 도망칩니다','Follow the arrow · it flees when cornered'),'#ff8ad0',2);play('Roar_Elite',.5,.5)}catch{}}}
+    q.have=q.mk.filter(e=>e.hp<=0||!r.foes.includes(e)).length;for(const e of q.mk){if(e.hp<=0)continue;const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy)||1;if(dd<260){e.x+=dx/dd*70*dt;e.y+=dy/dd*70*dt}}
     if(q.sp<=0&&!busy){q.sp=2.6;ring(2,380)}}
   else if(q.tp==='defend'){q.have=Math.min(q.need,q.have+dt);if(q.sp<=0&&!busy){q.sp=1.1;for(const e of ring(isMob()?2:3,480)){e.rtAtk=true;e.s=0}}
     let n=0;for(const e of r.foes){if(!e.rtAtk||e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,dd=Math.hypot(dx,dy)||1;if(dd>46){e.x+=dx/dd*95*dt;e.y+=dy/dd*95*dt}else n++}

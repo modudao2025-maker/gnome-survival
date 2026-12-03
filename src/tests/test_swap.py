@@ -4,7 +4,7 @@ U=sys.argv[1] if len(sys.argv)>1 else 'file:///home/claude/web/gnome-survival-we
 T={}
 SETUP="""()=>{P.ship=0;close();launch(false);close();mode='play';const r=R;r.xpReady=1e9;r.nextMini=1e9;r.spawn=1e9;r.foes=[];r.sites=[];r.lv.fill(0);
  /* 무기 5: 펄서 창 8(짝 렌즈 4 → 조합 진행), 공전 낫 5(짝 없음), 빙결 기뢰 6, 혜성 작살 3, 진화 쌍성 특이점 2 */
- r.lv[0]=8;r.lv[11]=5;r.lv[12]=6;r.lv[10]=3;r.lv[7]=2;
+ r.lv[0]=8;r.lv[11]=5;r.lv[12]=6;r.lv[10]=3;r.lv[7]=2;r.lv[13]=2;
  /* 액세서리 5: 렌즈 4, 중력 자석 5(짝 빙결 기뢰 6/8), 태양 전지 2, 도체 고리 1, 정찰 안테나 1 */
  r.lv[3]=4;r.lv[4]=5;r.lv[5]=2;r.lv[15]=1;r.lv[20]=1;return true}"""
 STEP="(n)=>{for(let i=0;i<n&&mode==='play';i++){R.spawn=1e9;step(1/60)}return mode}"

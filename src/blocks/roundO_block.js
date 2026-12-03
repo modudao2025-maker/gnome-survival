@@ -157,7 +157,14 @@ function grenPickDraw(){const r=R;if(!r||!r.grPick||!r.grPick.length)return;cons
 {const base=evWorldDraw;evWorldDraw=function(...a){const res=base(...a);try{if(R){metSandwichDraw();grenPickDraw();evoAura();efxDraw()}}catch(err){console.error(err)}return res}}
 /* 화면 HUD: 수류탄 개수 + 폭발 섬광 */
 {const base=viewEnd;viewEnd=function(...a){const res=base(...a);try{const r=R;if(r&&mode==='play'){if(grenFlash>0){c.save();c.globalAlpha=grenFlash*1.6;c.fillStyle='#fff3d6';c.fillRect(0,0,W,H);c.restore()}
-  if(r.gren>0&&!mmMobile()){c.save();const x=W-14,y=H-16;c.font='bold 15px system-ui,sans-serif';c.textAlign='right';c.textBaseline='bottom';const t=`💣×${r.gren}  G`;const w=c.measureText(t).width+16;c.fillStyle='rgba(10,18,40,.72)';c.strokeStyle='#ffb04a';c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(x-w,y-24,w+4,28,9):c.rect(x-w,y-24,w+4,28);c.fill();c.stroke();c.fillStyle='#ffe2b0';c.fillText(t,x-4,y);c.restore()}}}catch(err){console.error(err)}return res}}
+  if(r.gren>0&&!mmMobile()){c.save();const S=54,x=W-14-S,y=H-14-S,im=HF('item_grenade'),pulse=.5+.5*Math.sin(r.t*3);
+    const g=c.createLinearGradient(0,y,0,y+S);g.addColorStop(0,'rgba(28,36,70,.92)');g.addColorStop(1,'rgba(10,14,32,.92)');c.fillStyle=g;c.beginPath();c.roundRect(x,y,S,S,14);c.fill();
+    c.shadowColor='#ffb04a';c.shadowBlur=8+6*pulse;c.strokeStyle='rgba(255,196,110,.9)';c.lineWidth=1.6;c.beginPath();c.roundRect(x+.5,y+.5,S-1,S-1,14);c.stroke();c.shadowBlur=0;
+    c.strokeStyle='rgba(255,255,255,.08)';c.beginPath();c.roundRect(x+4,y+4,S-8,S-8,10);c.stroke();
+    c.save();c.globalCompositeOperation='lighter';const rg=c.createRadialGradient(x+S/2,y+S/2,2,x+S/2,y+S/2,S*.45);rg.addColorStop(0,`rgba(255,170,80,${.25+.15*pulse})`);rg.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=rg;c.fillRect(x,y,S,S);c.restore();
+    if(im)fitDraw(im,x+S/2,y+S/2-2,S*.72);else{c.font='26px system-ui';c.textAlign='center';c.fillText('💣',x+S/2,y+S/2+9)}
+    c.fillStyle='#ffb04a';c.beginPath();c.arc(x+S-6,y+6,10,0,T);c.fill();c.fillStyle='#1a0f00';c.font='900 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(r.gren,x+S-6,y+6.5);
+    c.font='800 10px system-ui';c.textBaseline='alphabetic';const hint=L('G · 우클릭','G · R-click'),hw=c.measureText(hint).width+12;c.fillStyle='rgba(6,12,28,.85)';c.beginPath();c.roundRect(x+S/2-hw/2,y-17,hw,15,7);c.fill();c.fillStyle='#ffe2b0';c.fillText(hint,x+S/2,y-6);c.restore()}}}catch(err){console.error(err)}return res}}
 {const st=document.createElement('style');st.textContent=`
 #stages.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 #stages .scard{position:relative;height:96px;padding:0;margin:0;overflow:hidden;border-radius:12px;border:2px solid #23395a;background:#08121f;text-align:left;display:block;width:100%}

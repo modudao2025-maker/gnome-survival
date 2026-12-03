@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True)
     ctx=b.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(U); pg.wait_for_timeout(500); pg.locator('#golaunch button').tap(); pg.wait_for_timeout(300)
-    def setup(): pg.evaluate("()=>{R.lv.fill(0);R.lv[0]=7;R.lv[1]=3;R.lv[2]=2;R.lv[9]=2;R.lv[10]=1;R.lv[3]=4;R.lv[4]=2;R.lv[5]=1;R.lv[15]=1;R.lv[16]=1;R.lv[36]=1;R.lv[46]=1;R.chest=false;R.chestOffers=null;R.foes=[]}")
+    def setup(): pg.evaluate("()=>{R.lv.fill(0);R.lv[0]=7;R.lv[1]=3;R.lv[2]=2;R.lv[9]=2;R.lv[10]=1;R.lv[14]=1;R.lv[3]=4;R.lv[4]=2;R.lv[5]=1;R.lv[15]=1;R.lv[16]=1;R.lv[36]=1;R.lv[46]=1;R.chest=false;R.chestOffers=null;R.foes=[]}")
     for kind in ['weapon','acc']:
         setup()
         # 상자에서 장비 후보 강제: 무기면 새 무기 후보, 액세서리면 새 액세서리 후보가 섞이도록 고정
