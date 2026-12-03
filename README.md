@@ -43,6 +43,7 @@ flowchart LR
 | [`.../evolution`](https://onyx.testnets.gno.land/r/g18c4h2v6pa78pqk2kyvcrm633lty2fxddem4mz6/evolution) | Evolution rule check. The game reads it through a public RPC query before it allows the first blueprint evolution. | ✅ deployed |
 | [`.../gnomeshop`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomeshop) | Account shop: test-GNOT deposit/withdraw, special ship purchase (`Buy`, `Owns`), revive tokens, attendance, and **wallet save** (`Save` / `SaveOf`, each address stores its own save). 1 G = 1,000,000 ugnot. | ✅ deployed · deposit and purchase tested on-chain |
 | [`.../riftrank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/riftrank) | Leaderboard v2: runs opened on-chain (`StartRun`), results checked against chain time (`Submit`), best run per wallet (`Top`, `RankOf`). | see in-game ⛓ tab |
+| `.../riftreward` (source in `realms/riftreward`, **not deployed yet**) | Testnet reward pool: `StartRun` → `Claim` (capped by chain time, per-run cap, per-wallet weekly cap, global weekly pool) → `Withdraw` test GNOT above a threshold. Testnet GNOT only, no cash value. | — |
 | [`.../gnomerank`](https://onyx.testnets.gno.land/r/g1xdgaqylxtq8jzjc2dfr5vfttcyg53np6tmjxx4/gnomerank) | Leaderboard v1 (fallback): best run per wallet. | ✅ deployed |
 
 - **Wallet:** [Adena](https://adena.app) is a browser extension, so wallet features work in desktop Chrome. On phones the game runs fully without a wallet.
