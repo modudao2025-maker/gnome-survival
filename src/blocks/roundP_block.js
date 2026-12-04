@@ -1,5 +1,5 @@
 /* ===== ROUND P : 이름 'GNOME SURVIVAL: 리프트 러너' · 세계관 문구 ===== */
-const LORE_LINES=[['균열은 기다리지 않는다. 26분, 출격하라.','The rift will not wait. 26 minutes. Launch.'],['작다고 약한 게 아니다. 노움은 별을 고친다.','Small is not weak. Gnomes fix stars.'],['모든 결정은 다시 빛난다.','Every crystal shines again.']];
+const LORE_LINES=[['균열은 기다리지 않는다. 20분, 출격하라.','The rift will not wait. 20 minutes. Launch.'],['작다고 약한 게 아니다. 노움은 별을 고친다.','Small is not weak. Gnomes fix stars.'],['모든 결정은 다시 빛난다.','Every crystal shines again.']];
 const STAGE_LORE=[
  ['노움의 첫 식민 궤도. 유리처럼 갈라진 하늘 너머로 공허 군단이 쏟아진다.','The gnomes\' first colony orbit. The Hollow Legion pours through a sky cracked like glass.'],
  ['번개가 멎지 않는 폭풍 성계. 그노 결정을 노리는 포식자가 폭풍 속에 숨어 있다.','A system of endless lightning. A devourer hunting gno crystals hides in the storm.'],
@@ -17,7 +17,7 @@ function loreCard(){const h=$('home');if(!h||h.querySelector('#lore'))return;con
   const box=document.createElement('div');box.id='lore';box.className='lore'+(open?' open':'');
   box.innerHTML=`<div class="lhead"><b>📜 ${L('그노랜드의 마지막 조종사','The last pilot of Gnoland')}</b><button type="button" class="ltog">${open?L('접기','Hide'):L('이야기 보기','Read story')}</button></div>
   <div class="lbody"><p>${L('작은 기술자 종족 <b>노움</b>은 빛나는 <b>그노 결정(G)</b>으로 기체를 만들고 별을 고치며 살아왔습니다.','The <b>gnomes</b>, a tiny race of engineers, built ships and mended stars with glowing <b>gno crystals (G)</b>.')}</p>
-  <p>${L('어느 날 우주 곳곳에 <b>대균열</b>이 찢어지고, 결정을 먹어 치우는 <b>공허 군단</b>이 쏟아져 나왔습니다. 균열이 열린 행성은 <b>26분</b> 뒤 무너집니다.','Then the <b>Great Rift</b> tore open across space, and the crystal-eating <b>Hollow Legion</b> poured out. A rifted planet collapses in <b>26 minutes</b>.')}</p>
+  <p>${L('어느 날 우주 곳곳에 <b>대균열</b>이 찢어지고, 결정을 먹어 치우는 <b>공허 군단</b>이 쏟아져 나왔습니다. 균열이 열린 행성은 <b>20분</b> 뒤 무너집니다.','Then the <b>Great Rift</b> tore open across space, and the crystal-eating <b>Hollow Legion</b> poured out. A rifted planet collapses in <b>20 minutes</b>.')}</p>
   <p>${L('당신은 노움 비행단의 마지막 <b>리프트 러너</b>. 성계의 주인을 쓰러뜨려 균열을 닫고, 잃어버린 성계를 하나씩 되찾으세요.','You are the last <b>Rift Runner</b> of the gnome fleet. Defeat each system\'s master to seal the rift and win the stars back, one by one.')}</p></div>
   <small class="lline">“${L(line[0],line[1])}”</small>`;
   box.querySelector('.ltog').onclick=()=>{const o=!box.classList.contains('open');box.classList.toggle('open',o);box.querySelector('.ltog').textContent=o?L('접기','Hide'):L('이야기 보기','Read story');if(!o&&!P.loreSeen){P.loreSeen=1;save()}};

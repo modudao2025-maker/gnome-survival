@@ -21,7 +21,7 @@ function stageClear(){const r=R;r.cleared=true;r.clearAsk=true;r.unlockedNext=!d
   if(!drill&&!r.clearPaid){r.clearPaid=true;P.cash+=15*modv(19);P.wins=(P.wins||0)+1;if(!P.clear.includes(r.stage))P.clear.push(r.stage);save()}stamp();clearMenu()}
 function clearMenu(){const r=R;mode='cleared';const d=modal(L('스테이지 클리어','Stage clear')+(r.unlockedNext?L(' · 다음 성계 개방',' · next sector unlocked'):''),
     L('13분 최종 보스 격파. 클리어 보상과 성계 해금은 이미 저장되었습니다.','Final boss down. Clear reward and sector unlock are already saved.'));
-  const n=document.createElement('p');n.style.fontSize='13px';n.textContent=L('계속 전투: 20:00 종말 특이점 · 23:00 / 25:00 증원 · 26:00 행성 붕괴로 종료. 일시정지 메뉴에서 언제든 클리어하고 귀환할 수 있습니다.','Keep fighting: 20:00 singularity · 23:00 / 25:00 reinforcements · ends with the 26:00 planet breakup. You can extract from the pause menu at any time.');d.append(n);
+  const n=document.createElement('p');n.style.fontSize='13px';n.textContent=L('계속 전투: 15:00 종말 특이점 · 17:30 증원 · 20:00 종결자 출현으로 종료. 일시정지 메뉴에서 언제든 클리어하고 귀환할 수 있습니다.','Keep fighting: 15:00 singularity · 17:30 reinforcements · ends when the Terminators arrive at 20:00. You can extract from the pause menu at any time.');d.append(n);
   button(d,L('클리어하고 귀환','Extract with the clear'),clearReturn,'go');button(d,L('계속 전투','Keep fighting'),()=>{R.clearAsk=false;stamp();close();resumePlay()})}
 function clearReturn(){const r=R;if(!r||r.ended)return;r.ended=true;r.endKind='retreat';r.clearAsk=false;close();finish(true)}
 function pauseClear(d){if(R&&R.cleared&&!R.ended)button(d,L('클리어하고 귀환','Extract with the clear'),clearReturn)}
@@ -32,7 +32,7 @@ function endTitle(win){const r=R,k=r&&r.endKind;
   return win?L('심연 포식자 격파','Rift devourer defeated'):L('기체 신호 소실','Flight signal lost')}
 {const base=resume;resume=function(){base();if(R&&R.clearAsk&&mode==='play')clearMenu()}}
 /* --- 26:00 행성 파괴: 11초간 피할 수 있는 폭발 → 최종 충격파가 화면 전체를 덮고 결과 화면(정확히 한 번). 사망이 아니므로 부활·불사조·G 이어하기 없음 --- */
-const COLLAPSE_T=1560;
+const COLLAPSE_T=99999; /* 20:00 종결자로 대체 */
 function collapseTick(dt){const r=R;if(!C20()||r.ended||r.t<COLLAPSE_T)return;
   if(!r.collapse){r.collapse={t0:r.t,next:0};warn('26:00 행성 파괴 시작 — 폭발을 피하세요','26:00 planet breakup — dodge the blasts');play('Boss_Alert',.6,1);stamp()}
   const c0=r.collapse,k=r.t-COLLAPSE_T;

@@ -59,7 +59,7 @@ function nwDraw(){const r=R;if(!r||!r.nwS)return;const p=r.p,mis=A4('vfx5').mis_
 /* ── 액세서리 효과 ── */
 {const base=hit;hit=function(e,n,raw,...a){const r=R;if(!raw&&r&&r.lv[40]&&e&&(e.m||e.b||e.cmd||e.legend))n*=1+.08*r.lv[40];return base(e,n,raw,...a)}}
 {const base=xpAdd;xpAdd=function(n){const r=R;if(r&&r.lv[47])n*=1+.06*r.lv[47];return base(n)}}
-{const base=comboAdd;comboAdd=function(r,e){base(r,e);if(r&&r.lv[46]&&!drill&&Math.random()<.02*r.lv[46]){const p=r.p,h0=p.hp;p.hp=Math.min(p.max,p.hp+2+r.lv[46]);if(p.hp>h0){try{healLog(L('흡혈 회로','Siphon circuit'),p.hp-h0)}catch{}}}}}
+{const base=comboAdd;comboAdd=function(r,e){base(r,e);if(r&&r.lv[46]&&!drill&&Math.random()<.02*r.lv[46]){const p=r.p,h0=p.hp;if((r.sipW||0)<r.t){r.sipW=r.t+1;r.sipU=0}/* 초당 회복 상한: Lv당 최대 체력 0.4% */const h=Math.min(2+r.lv[46],p.max*.004*r.lv[46]-r.sipU);if(h>0){r.sipU+=h;p.hp=Math.min(p.max,p.hp+h)}if(p.hp>h0){try{healLog(L('흡혈 회로','Siphon circuit'),p.hp-h0)}catch{}}}}}
 function nwAcc(dt){const r=R,p=r.p,lv=r.lv[48];if(!lv)return;r.repT=(r.repT??3)-dt;if(r.repT>0)return;r.repT=Math.max(3,7.5-.8*lv);const rad=110+lv*10;effect(p.x,p.y,rad,'#8fd8ff','ring');
   for(const e of r.foes){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<rad+e.r&&d>1){if(!e.b&&!e.legend){const k=(e.m||e.cmd?40:95)/d;e.x+=(e.x-p.x)*k;e.y+=(e.y-p.y)*k}nwHit(e,3+2.5*lv)}}}
 /* ── 2) 몬스터 기체 새 그림(알록달록) · 이름 변경 ── */
