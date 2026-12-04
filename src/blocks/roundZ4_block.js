@@ -67,31 +67,43 @@ const IOS_DEV=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=
   IOS_APP=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
 if(IOS_DEV)document.documentElement.classList.add('ios');if(IOS_APP())document.documentElement.classList.add('iosapp');
 const iosFS=()=>document.documentElement.classList.contains('ifs')||(IOS_DEV&&IOS_APP());
-function iosGuide(force){if(!force){try{if(sessionStorage.getItem('gnome.iosfs'))return}catch{}}try{sessionStorage.setItem('gnome.iosfs','1')}catch{}
-  const el=document.createElement('div');el.id='iosfs';el.innerHTML=`<div class="ib"><b>${L('아이폰 전체 화면','iPhone full screen')}</b><p>${L('아이폰 Safari는 웹 게임의 전체 화면을 막아 두었습니다. 지금은 화면을 최대한 꽉 채웠고, <b>주소창까지 없애려면</b> 아래처럼 홈 화면에 추가해 앱으로 여세요.','Safari on iPhone blocks full screen for web games. The game now fills the screen as much as it can; to <b>remove the address bar too</b>, add it to your Home Screen and open it from there.')}</p>
-    <ol><li><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span><span>${L('Safari 아래(또는 위) <b>공유</b> 버튼','Tap <b>Share</b> in Safari')}</span></li>
-    <li><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span>${L('<b>홈 화면에 추가</b>','<b>Add to Home Screen</b>')}</span></li>
-    <li><span class="ic">🚀</span><span>${L('홈 화면의 <b>GNOME</b> 아이콘으로 실행 → 주소창 없는 전체 화면','Open the <b>GNOME</b> icon → no address bar')}</span></li></ol>
-    <small>${L('세이브는 브라우저마다 따로 저장됩니다. 옮기려면 먼저 “세이브 내보내기”를 하세요.','Saves are stored per browser. Use “Export save” first to move your progress.')}</small><button type="button" class="go">${L('확인','OK')}</button></div>`;
-  el.querySelector('button').onclick=()=>el.remove();el.addEventListener('pointerdown',e=>{if(e.target===el)el.remove()});document.body.append(el)}
+function iosGuide(force){if(!force){try{if(sessionStorage.getItem('gnome.iosfs'))return}catch{}}try{sessionStorage.setItem('gnome.iosfs','1')}catch{}if($('iosfs'))return;
+  const wasPlay=mode==='play';if(wasPlay){mode='pause';try{keys.clear()}catch{}}
+  const el=document.createElement('div');el.id='iosfs';if(document.body.classList.contains('rotview'))el.classList.add('rot');
+  el.innerHTML=`<div class="ib"><div class="hd"><span class="big">📱</span><div><b>${L('주소창 없이 꽉 차게','Play without the address bar')}</b><small>${L('아이폰은 홈 화면 앱으로 열어야 진짜 전체 화면','On iPhone, true full screen needs the Home Screen app')}</small></div></div>
+    <div class="steps"><div class="st"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></i><span>${L('공유','Share')}</span></div><em>›</em>
+    <div class="st"><i class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></i><span>${L('홈 화면에 추가','Add to Home')}</span></div><em>›</em>
+    <div class="st"><i class="ic app"><img src="./icon-192.png" alt="" onerror="this.replaceWith('🚀')"></i><span>${L('아이콘으로 실행','Open the icon')}</span></div></div>
+    <div class="bt"><button type="button" class="go ok">${L('지금은 꽉 채우기로 계속','Keep playing (fill mode)')}</button></div></div>`;
+  const shut=()=>{el.remove();if(wasPlay&&mode==='pause')try{resumePlay()}catch{mode='play'}};el.querySelector('.ok').onclick=shut;el.addEventListener('pointerdown',e=>{if(e.target===el)shut()});document.body.append(el)}
 {const base=fsToggle;fsToggle=async function(...a){if(!IOS_NOFS)return base(...a);const h=document.documentElement;
   if(IOS_APP()){r_toast(L('이미 전체 화면(홈 화면 앱)입니다','Already full screen (Home Screen app)'));return}
-  const on=!h.classList.contains('ifs');h.classList.toggle('ifs',on);try{if(on){fsgoDismissed=true;setMobile(true);scrollTo(0,0)}}catch{}try{layoutSync()}catch{}fsBtnSync();if(on)iosGuide(false)}}
+  const on=!h.classList.contains('ifs');h.classList.toggle('ifs',on);try{if(on){fsgoDismissed=true;if(!mobileOn)setMobile(true);if(!isLand())await landscapeGo();scrollTo(0,0)}}catch{}try{layoutSync()}catch{}fsBtnSync();if(on)iosGuide(false)}}
 function r_toast(s){const t=document.createElement('div');t.className='iostoast';t.textContent=s;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 {const base=fsBtnSync;fsBtnSync=function(){base();if(!IOS_DEV)return;const b=$('fsbtn');if(!b)return;const on=iosFS();if(b.dataset.ic!==String(on)){b.innerHTML=on?ICO.fsx:ICO.fs;b.dataset.ic=String(on)}b.classList.toggle('need',!on);b.title=on?L('꽉 채우기 끄기','Exit fill mode'):L('전체 화면','Full screen')}}
 {const st=document.createElement('style');st.textContent=`
 html.ifs,html.ifs body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.ifs body.flying>header,html.ifs body.flying #gnotpx,html.ifs body.flying .buildtag,html.ifs body.flying #hud,html.ifs body.flying #stat{display:none!important}
-html.ifs body.mobile.flying #flight:not([hidden]){position:fixed!important;inset:0!important;width:100vw;height:100dvh;margin:0!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;background:#000;display:grid;place-items:center;z-index:50}
-html.ifs body.mobile #space{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*var(--ar,1.8261)))!important;height:auto!important}
+html.ifs body.mobile.flying:not(.rotview) #flight:not([hidden]){position:fixed!important;inset:0!important;width:100vw;height:100dvh;margin:0!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;background:#000;display:grid;place-items:center;z-index:50}
+html.ifs body.mobile:not(.rotview) #space{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*var(--ar,1.8261)))!important;height:auto!important}
+html.ifs body.rotview.mobile.flying{background:#000}
 html.iosapp body{padding-top:env(safe-area-inset-top)}
-#iosfs{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:rgba(2,6,16,.72);padding:16px}
-#iosfs .ib{max-width:420px;width:100%;max-height:92dvh;overflow:auto;border-radius:18px;border:1px solid #2c4a7a;background:linear-gradient(180deg,#0f1a38,#070c1e);padding:16px 18px;color:#e8f2ff;box-shadow:0 20px 60px #000a}
-#iosfs b{color:#fff}#iosfs .ib>b{display:block;font-size:17px;margin-bottom:6px;color:#7dffe6}#iosfs p{font-size:13px;line-height:1.5;color:#c8d8f2;margin:0 0 10px}
-#iosfs ol{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}#iosfs li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#121f40;border:1px solid #24406c;font-size:13px}
-#iosfs .ic{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#1c3060;color:#9fd8ff;font-size:16px}
-#iosfs small{display:block;font-size:11px;color:#8fa8cc;margin-bottom:10px}#iosfs .go{width:100%}
-@media (max-height:500px){#iosfs .ib{max-width:680px;padding:12px 14px}#iosfs .ib>b{font-size:15px;margin-bottom:4px}#iosfs p{font-size:12px;margin-bottom:8px}#iosfs ol{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#iosfs li{flex-direction:column;align-items:flex-start;gap:6px;font-size:12px;padding:8px}#iosfs small{margin-bottom:8px}#iosfs .go{padding:8px}}
+#iosfs{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:rgba(2,6,16,.66);padding:12px}
+#iosfs.rot .ib{transform:rotate(90deg)}
+#iosfs .ib{width:min(380px,92vw);border-radius:20px;border:1px solid #2c4a7a;background:linear-gradient(180deg,#0f1a38,#070c1e);padding:14px;color:#e8f2ff;box-shadow:0 20px 60px #000a,0 0 0 1px #7dffe61a inset}
+#iosfs .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}#iosfs .big{font-size:28px}#iosfs .hd b{display:block;font-size:15px;color:#fff}#iosfs .hd small{display:block;font-size:11px;color:#8fb0d8;margin-top:2px}
+#iosfs .steps{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:12px}#iosfs .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:700 11px system-ui;color:#dfefff}
+#iosfs .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#16284f;color:#8fd8ff;box-shadow:inset 0 0 0 1px #2c4a7a;font-style:normal;font-size:20px;animation:iosPulse 1.8s ease-in-out infinite}
+#iosfs .st:nth-of-type(2) .ic{animation-delay:.6s}#iosfs .st:nth-of-type(3) .ic{animation-delay:1.2s}#iosfs .ic.app img{width:34px;height:34px;border-radius:9px}
+#iosfs .steps em{font-style:normal;color:#7dffe6;font-size:22px;opacity:.7}#iosfs .go{width:100%;padding:10px}
+@keyframes iosPulse{0%,60%,100%{box-shadow:inset 0 0 0 1px #2c4a7a}30%{box-shadow:inset 0 0 0 2px #7dffe6,0 0 14px #7dffe688}}
 .iostoast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99991;padding:8px 14px;border-radius:999px;background:#061226ee;border:1px solid #7dffe6aa;color:#dffff9;font:700 13px system-ui}`;document.head.append(st)}
 /* 설정·일시정지의 전체 화면 줄에서도 아이폰 안내를 다시 볼 수 있게 */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.fsrow');if(t&&IOS_NOFS){e.preventDefault();e.stopPropagation();fsToggle();iosGuide(true)}},true);
+/* ===== 기체를 고르면 그 카드에 바로 '출격' 버튼 ===== */
+{const base=homeLayout;homeLayout=function(...a){const res=base(...a);try{const box=$('ships');if(box){box.querySelectorAll('.shipgo').forEach(x=>x.remove());const sel=[...box.querySelectorAll('button')].find(b=>b.querySelector('.selok'));const go=document.querySelector('#golaunch button.go');
+    if(sel&&go&&!sel.disabled){const chip=document.createElement('span');chip.className='shipgo';chip.setAttribute('role','button');chip.tabIndex=0;chip.innerHTML=`<i>▶</i>${L('출격','Launch')}`;const fire=e=>{e.preventDefault();e.stopPropagation();go.click()};chip.addEventListener('click',fire);chip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')fire(e)});sel.classList.add('hasgo');sel.append(chip)}}}catch(err){console.error(err)}return res}}
+{const st=document.createElement('style');st.textContent=`#ships button.hasgo{position:relative;padding-bottom:40px!important}
+#ships .shipgo{position:absolute;left:8px;right:8px;bottom:7px;height:28px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;border:1px solid #5ff3d6;background:linear-gradient(100deg,#0e4a46,#137062);color:#eafffb;font:900 13px system-ui;letter-spacing:1px;box-shadow:0 0 12px #5ff3d655;animation:shipGo 1.6s ease-in-out infinite;cursor:pointer}
+#ships .shipgo i{font-style:normal;font-size:11px}#ships .shipgo:hover{filter:brightness(1.15)}
+@keyframes shipGo{50%{box-shadow:0 0 20px #5ff3d6aa}}`;document.head.append(st)}
