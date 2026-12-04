@@ -108,12 +108,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 #ships .shipgo i{font-style:normal;font-size:11px}#ships .shipgo:hover{filter:brightness(1.15)}
 @keyframes shipGo{50%{box-shadow:0 0 20px #5ff3d6aa}}`;document.head.append(st)}
 /* ===== 모바일 버튼 정리: 전체화면·지도 버튼을 게임 화면 안(회전 화면에서도 같이 돎)으로, 글자 표시 · 방향키를 안쪽으로 ===== */
-setInterval(()=>{try{const fl=$('flight'),fly=document.body.classList.contains('flying')&&fl&&!fl.hidden;let box=$('fbtns');if(fl&&!box){box=document.createElement('div');box.id='fbtns';fl.append(box)}for(const id of ['fsbtn','mapbtn']){const b=$(id);if(!b)continue;const want=fly?box:document.body;if(b.parentElement!==want)want.append(b);
+setInterval(()=>{try{const fl=$('flight'),fly=document.body.classList.contains('flying')&&fl&&!fl.hidden;let box=$('fbtns');if(fl&&!box){box=document.createElement('div');box.id='fbtns';fl.append(box)}for(const id of ['fsbtn','mapbtn']){const b=$(id);if(!b)continue;const top=$('music')&&$('music').parentElement,want=id==='fsbtn'?(fly?(document.body.classList.contains('mobile')&&$('mbar')||box):(top||document.body)):(fly?box:document.body);if(b.parentElement!==want)want.append(b);b.classList.toggle('inbar',id==='fsbtn'&&fly&&want.id==='mbar');b.classList.toggle('intop',id==='fsbtn'&&!fly&&want===top);
     const lab=id==='fsbtn'?(iosFS()||inFS()?L('복귀','Exit'):L('전체','Full')):L('지도','Map');let sm=b.querySelector('small');if(!sm){sm=document.createElement('small');b.append(sm)}if(sm.textContent!==lab)sm.textContent=lab;if(id==='mapbtn'&&!b.querySelector('svg')){b.innerHTML=ICO.map+'<small>'+lab+'</small>'}}}catch{}},500);
 {const st=document.createElement('style');st.textContent=`
 #fsbtn,#mapbtn{width:46px!important;height:50px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.8!important}
 #fsbtn small,#mapbtn small{font:800 10px/1 system-ui;color:#bfefff;letter-spacing:.5px}
-#fsbtn{top:38%!important}#mapbtn{top:calc(38% + 58px)!important}
+#fsbtn{top:38%!important}#fsbtn.inbar,#fsbtn.intop{position:static!important;inset:auto!important;transform:none!important;margin:0!important;width:auto!important;min-width:44px;height:40px!important;flex-direction:column;padding:2px 10px!important;background:#0c183099;border:1px solid #3d5a8a;border-radius:10px;color:#dff4ff}#fsbtn.intop{flex-direction:row;gap:6px;height:auto!important;padding:8px 14px!important;font-size:15px;opacity:1!important}#fsbtn.intop small{font-size:14px;color:#dff4ff}#mapbtn{top:calc(38% + 58px)!important}
 @media (pointer:fine){#mapbtn{top:auto!important;bottom:12px}}
 body.mobile #pad{right:calc(env(safe-area-inset-right) + 64px)!important}
 body.mobile #padzone{width:calc(min(46vmin,190px) + 110px)!important}`;document.head.append(st)}
@@ -158,12 +158,12 @@ const phaseOf=t=>t<300?0:t<600?1:t<900?2:3;
 {const base=spawn3;spawn3=function(type=0,...a){const r=R,n0=r?r.foes.length:0;const res=base(type,...a);try{if(r&&type===0&&!drill&&runDur()===CAMPAIGN){const ph=phaseOf(r.t),e=r.foes[n0];if(e&&!e.b&&!e.m){const lo=[0,2,4,5][ph],span=[4,4,4,3][ph],sk=lo+Math.floor(rand(span));e.skin=Math.min(7,sk);e.r=7+e.skin;if(ph>=1)e.s*=1+.06*ph}}}catch{}return res}}
 /* 음악: 단계마다 다른 곡 + 조금씩 빨라짐 */
 {const base=musicWant;musicWant=function(...a){const k=base(...a);try{const r=R;if(r&&!drill&&runDur()===CAMPAIGN&&/^bgm\d$/.test(k)&&!bossFightNow()){const ph=phaseOf(r.t);if(ph>0){const n=((+k.slice(3)-1+ph*2)%6)+1;if(mOK('bgm'+n))return 'bgm'+n}}}catch{}return k}}
-function phaseTick(r){const ph=phaseOf(r.t);if(r.zPh===undefined)r.zPh=ph;if(ph!==r.zPh){r.zPh=ph;kick(1,[200,80,300]);try{play('Boss_Alert',.5,1)}catch{}qBanner(L(`⚡ ${PH_INFO[ph][0]}`,`⚡ ${PH_INFO[ph][1]}`),L('새로운 적 무리 · 배경과 음악이 달라집니다','New enemies · the sector shifts'),PH_TINT[ph]||'#7dffe6',3.2);try{musicSync()}catch{}}
+function phaseTick(r){const ph=phaseOf(r.t);if(r.zPh===undefined)r.zPh=ph;if(ph!==r.zPh){r.zPh=ph;kick(1,[200,80,300]);try{play('Boss_Alert',.5,1)}catch{}qBanner(L(`⚡ ${PH_INFO[ph][0]}`,`⚡ ${PH_INFO[ph][1]}`),L('새로운 적 무리가 몰려옵니다','A new swarm is coming'),PH_TINT[ph]||'#7dffe6',3.2);try{musicSync()}catch{}}
   try{if(music&&!music.paused){const want=1+.035*ph;if(Math.abs(music.playbackRate-want)>.01){music.preservesPitch=true;music.playbackRate=want}}}catch{}}
 function phaseHud(r){const ph=phaseOf(r.t);if(!ph||OPTS.calm)return;c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=.10+.05*ph;c.fillStyle=PH_TINT[ph];c.fillRect(0,0,W,H);c.restore();
   if(ph>=2){c.save();const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);const a=(ph===3?.32:.18)*(.75+.25*Math.sin(r.t*(ph===3?4:2)));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(${ph===3?'120,0,10':'60,0,40'},${a})`);c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}}
 /* ---- 대군 몰아치기: 1:00부터 1분마다 10초 동안 화면 가장자리를 둘러싸고 밀려옴 ---- */
-function hordeTick(r,dt){if(drill||runDur()!==CAMPAIGN)return;const busy=(r.boss&&!r.bossDown)||r.term||(r.cmdId&&cmdFoe(r))||r.met||r.hid&&r.hid.open!=null;
+function hordeTick(r,dt){if(drill||runDur()!==CAMPAIGN)return;const busy=(!r.boss&&r.t>=bossT()-65)||(r.boss&&!r.bossDown)||r.term||(r.cmdId&&cmdFoe(r))||r.met||r.hid&&r.hid.open!=null;
   if(!r.horde){r.hordeNext??=60;if(r.t>=r.hordeNext){if(busy){r.hordeNext=r.t+8;return}r.horde={t0:r.t,n:0,sp:0};r.hordeNext=r.t+60;kick(.8,[120,60,120]);try{play('Roar_Elite',.6,.5)}catch{}qBanner(L('🌊 대군 몰아치기','🌊 HORDE INCOMING'),L('10초 동안 사방에서 밀려옵니다 · 쓸어 담으세요!','10 seconds of swarms from every side · mow them down!'),'#ff6a5a',2.4)}return}
   const h=r.horde,el=r.t-h.t0;if(el>10){r.horde=null;r.notice=L(`🌊 대군 격퇴 · ${h.n}마리 돌파`,`🌊 Horde repelled · ${h.n} foes`);r.until=r.t+2.5;return}
   h.sp-=dt;if(h.sp<=0&&r.foes.length<(isMob()?170:260)){h.sp=1;const ph=phaseOf(r.t),N=(isMob()?12:16)+ph*4,a0=rand(T),p=r.p,ra=Math.hypot(W,H)/2/(VZ||1)+30;

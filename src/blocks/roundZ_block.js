@@ -45,7 +45,7 @@ ringDraw=function(){const r=R;if(!r||!r.gsnare||r.gsnare.rad==null)return;const 
   const lx=g.x+Math.cos(am)*(R0+34),ly=g.y+Math.sin(am)*(R0+34),s=L('탈출','EXIT');c.font='900 12px system-ui';c.textAlign='center';const w=c.measureText(s).width+16;c.globalAlpha=.92;c.fillStyle='#04140ecc';c.beginPath();c.roundRect(lx-w/2,ly-10,w,20,10);c.fill();c.fillStyle='#9dffc9';c.fillText(s,lx,ly+4);c.restore()};
 
 /* ---- 3) 화면 흔들림 + 진동 ---- */
-const vib=p=>{try{if(OPTS.calm||!(isMob()||COARSE))return;navigator.vibrate&&navigator.vibrate(p)}catch{}};
+const vib=p=>{try{if(OPTS.calm||OPTS.vib===false||!(isMob()||COARSE))return;navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const kick=(s,p)=>{const r=R;if(!r||OPTS.calm)return;r.shake=Math.max(r.shake||0,s);if(p)vib(p)};
 {const base=grenThrow;grenThrow=function(...a){const ok=base(...a);if(ok!==false&&R)kick(.9,[70,40,110]);return ok}}
 {const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&!drill){const bossOn=r.foes.some(e=>e.b&&e.hp>0);if(bossOn&&!r.zBoss){r.zBoss=true;kick(1.4,[450,120,450,120,900])}}}catch{}return res}}

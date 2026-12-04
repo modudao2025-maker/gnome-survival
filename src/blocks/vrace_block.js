@@ -136,14 +136,14 @@ function vrDraw(st){const x=MM.ctx,Wd=MM.W,Hd=MM.H,ob=st.ob,mob=mmMobile(),me=st
   if(st.msg){x.textAlign='center';x.font=`900 ${mob?18:24}px system-ui`;x.fillStyle='#fff3c4';x.strokeStyle='#000a';x.lineWidth=4;x.strokeText(st.msg[0],Wd/2,Hd*.22);x.fillText(st.msg[0],Wd/2,Hd*.22)}
   if(!mob&&!st.over&&st.t>=0){x.fillStyle='#0009';x.fillRect(Wd/2-260,Hd-30,520,24);x.fillStyle='#e8f6ff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText(L('← → 좌우 이동 · ↑ 가속 · ↓/Space 감속 · Ctrl/J 아이템','← → move · ↑ speed up · ↓/Space slow · Ctrl/J item'),Wd/2,Hd-13)}
   if(st.t<0){x.textAlign='center';x.font=`900 ${mob?54:80}px system-ui`;x.fillStyle='#fff';x.fillText(Math.ceil(-st.t),Wd/2,Hd/2);x.font=`bold ${mob?13:17}px system-ui`;
-    x.fillText(mob?L('왼쪽 아래 원형 조이스틱 · 좌우로 조향, 위로 밀면 가속 · 아래로 감속','Round stick bottom-left · steer left/right, push up to speed up, down to slow'):L('위쪽이 앞입니다 · ← → 로 피하고 ↑ 로 가속','Up is forward · dodge with ← → · speed up with ↑'),Wd/2,Hd/2+40);
+    x.fillText(mob?L('오른쪽 아래 원형 조이스틱 · 좌우로 조향, 위로 밀면 가속 · 아래로 감속','Round stick bottom-right · steer left/right, push up to speed up, down to slow'):L('위쪽이 앞입니다 · ← → 로 피하고 ↑ 로 가속','Up is forward · dodge with ← → · speed up with ↑'),Wd/2,Hd/2+40);
     x.fillText(L('⚡ 초록 화살표 패드 = 가속 · 💣 기뢰 · 🌀 소용돌이 · 붉은 레이저 피하기','⚡ green arrows = boost · avoid 💣 mines, 🌀 rifts, red lasers'),Wd/2,Hd/2+64)}
-  if(mob&&!st.over){const SR=Math.min(62,Hd*.13),cx=SR+34,cy=Hd-SR-30;MM.stickC={x:cx,y:cy};MM.stickR=SR;const f=MM.fj,kx=f?f.dx:0,ky=f?f.dy:0;x.save();
+  if(mob&&!st.over){const SR=Math.min(62,Hd*.13),cx=Wd-SR-34,cy=Hd-SR-30;MM.stickC={x:cx,y:cy};MM.stickR=SR;const f=MM.fj,kx=f?f.dx:0,ky=f?f.dy:0;x.save();
     const bg2=x.createRadialGradient(cx,cy,SR*.2,cx,cy,SR+14);bg2.addColorStop(0,'rgba(20,40,80,.55)');bg2.addColorStop(1,'rgba(10,20,45,.25)');x.fillStyle=bg2;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.fill();
     x.strokeStyle=f?'rgba(125,255,230,.85)':'rgba(125,200,255,.45)';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,SR+14,0,T);x.stroke();x.strokeStyle='rgba(125,200,255,.25)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,SR*.55,0,T);x.stroke();
     x.fillStyle='rgba(190,230,255,.55)';for(let k=0;k<4;k++){const a=k*Math.PI/2;x.save();x.translate(cx+Math.cos(a)*(SR+4),cy+Math.sin(a)*(SR+4));x.rotate(a);x.beginPath();x.moveTo(5,0);x.lineTo(-3,-5);x.lineTo(-3,5);x.closePath();x.fill();x.restore()}
     x.globalCompositeOperation='lighter';const kg=x.createRadialGradient(cx+kx,cy+ky,2,cx+kx,cy+ky,SR*.62);kg.addColorStop(0,f?'rgba(125,255,230,.55)':'rgba(125,200,255,.25)');kg.addColorStop(1,'rgba(125,200,255,0)');x.fillStyle=kg;x.beginPath();x.arc(cx+kx,cy+ky,SR*.62,0,T);x.fill();x.globalCompositeOperation='source-over';
     const kk=x.createLinearGradient(cx+kx,cy+ky-SR*.42,cx+kx,cy+ky+SR*.42);kk.addColorStop(0,'#3a5a90');kk.addColorStop(1,'#16264a');x.fillStyle=kk;x.beginPath();x.arc(cx+kx,cy+ky,SR*.42,0,T);x.fill();x.strokeStyle=f?'#bffff3':'#7fa8e0';x.lineWidth=2;x.stroke();
     if(!f&&st.t<3){x.fillStyle='#d8ecff';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(L('조이스틱','STICK'),cx,cy-SR-22)}x.restore()}}
-MINI.race={new:vrNew,step:vrStep,draw:vrDraw,pad:()=>`<div></div><div class="mm-btns"><button data-h="item">${L('아이템','ITEM')}<small class="mm-item">-</small></button></div>`};
+MINI.race={new:vrNew,step:vrStep,draw:vrDraw,pad:()=>`<div class="mm-btns"><button data-h="item">${L('아이템','ITEM')}<small class="mm-item">-</small></button></div><div></div>`};
 /* ===== END VRACE ===== */
