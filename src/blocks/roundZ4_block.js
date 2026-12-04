@@ -149,3 +149,39 @@ function nestHud(r){for(const n of r.nests||[]){const d=Math.hypot(n.x-r.p.x,n.y
   if(m)m.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><small>${L('설계도','Recipes')}</small>`;}catch{}return res}}
 {const st=document.createElement('style');st.textContent=`#mPause,#mAtlas{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#dff4ff}#mPause small,#mAtlas small{font:800 9px/1 system-ui;letter-spacing:.3px;color:#bfe3ff;white-space:nowrap}`;document.head.append(st)}
 setTimeout(()=>{try{mobileLabel()}catch{}},800);
+
+/* ===== 긴장감 4종: 대군 몰아치기 · 경험치 결정 강화 · 처치 손맛 · 5분마다 단계 고조 ===== */
+/* ---- 단계: 0~5분 1단계 · 5~10분 2단계 · 10~15분 3단계 · 15분~ 4단계 ---- */
+const PH_INFO=[['1단계 · 정찰','Phase 1 · Scouts'],['2단계 · 공허 침공','Phase 2 · Void invasion'],['3단계 · 심연 군단','Phase 3 · Abyss legion'],['4단계 · 종말 직전','Phase 4 · Last stand']],PH_TINT=['', '#6a3cff','#c0305a','#ff2a2a'];
+const phaseOf=t=>t<300?0:t<600?1:t<900?2:3;
+/* 몬스터 종류: 단계마다 나오는 생김새(skin) 범위를 옮김 → 5분마다 새 얼굴들 */
+{const base=spawn3;spawn3=function(type=0,...a){const r=R,n0=r?r.foes.length:0;const res=base(type,...a);try{if(r&&type===0&&!drill&&runDur()===CAMPAIGN){const ph=phaseOf(r.t),e=r.foes[n0];if(e&&!e.b&&!e.m){const lo=[0,2,4,5][ph],span=[4,4,4,3][ph],sk=lo+Math.floor(rand(span));e.skin=Math.min(7,sk);e.r=7+e.skin;if(ph>=1)e.s*=1+.06*ph}}}catch{}return res}}
+/* 음악: 단계마다 다른 곡 + 조금씩 빨라짐 */
+{const base=musicWant;musicWant=function(...a){const k=base(...a);try{const r=R;if(r&&!drill&&runDur()===CAMPAIGN&&/^bgm\d$/.test(k)&&!bossFightNow()){const ph=phaseOf(r.t);if(ph>0){const n=((+k.slice(3)-1+ph*2)%6)+1;if(mOK('bgm'+n))return 'bgm'+n}}}catch{}return k}}
+function phaseTick(r){const ph=phaseOf(r.t);if(r.zPh===undefined)r.zPh=ph;if(ph!==r.zPh){r.zPh=ph;kick(1,[200,80,300]);try{play('Boss_Alert',.5,1)}catch{}qBanner(L(`⚡ ${PH_INFO[ph][0]}`,`⚡ ${PH_INFO[ph][1]}`),L('새로운 적 무리 · 배경과 음악이 달라집니다','New enemies · the sector shifts'),PH_TINT[ph]||'#7dffe6',3.2);try{musicSync()}catch{}}
+  try{if(music&&!music.paused){const want=1+.035*ph;if(Math.abs(music.playbackRate-want)>.01){music.preservesPitch=true;music.playbackRate=want}}}catch{}}
+function phaseHud(r){const ph=phaseOf(r.t);if(!ph||OPTS.calm)return;c.save();c.globalCompositeOperation='soft-light';c.globalAlpha=.10+.05*ph;c.fillStyle=PH_TINT[ph];c.fillRect(0,0,W,H);c.restore();
+  if(ph>=2){c.save();const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);const a=(ph===3?.32:.18)*(.75+.25*Math.sin(r.t*(ph===3?4:2)));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(${ph===3?'120,0,10':'60,0,40'},${a})`);c.fillStyle=g;c.fillRect(0,0,W,H);c.restore()}}
+/* ---- 대군 몰아치기: 1:00부터 1분마다 10초 동안 화면 가장자리를 둘러싸고 밀려옴 ---- */
+function hordeTick(r,dt){if(drill||runDur()!==CAMPAIGN)return;const busy=(r.boss&&!r.bossDown)||r.term||(r.cmdId&&cmdFoe(r))||r.met||r.hid&&r.hid.open!=null;
+  if(!r.horde){r.hordeNext??=60;if(r.t>=r.hordeNext){if(busy){r.hordeNext=r.t+8;return}r.horde={t0:r.t,n:0,sp:0};r.hordeNext=r.t+60;kick(.8,[120,60,120]);try{play('Roar_Elite',.6,.5)}catch{}qBanner(L('🌊 대군 몰아치기','🌊 HORDE INCOMING'),L('10초 동안 사방에서 밀려옵니다 · 쓸어 담으세요!','10 seconds of swarms from every side · mow them down!'),'#ff6a5a',2.4)}return}
+  const h=r.horde,el=r.t-h.t0;if(el>10){r.horde=null;r.notice=L(`🌊 대군 격퇴 · ${h.n}마리 돌파`,`🌊 Horde repelled · ${h.n} foes`);r.until=r.t+2.5;return}
+  h.sp-=dt;if(h.sp<=0&&r.foes.length<(isMob()?170:260)){h.sp=1;const ph=phaseOf(r.t),N=(isMob()?12:16)+ph*4,a0=rand(T),p=r.p,ra=Math.hypot(W,H)/2/(VZ||1)+30;
+    for(let k=0;k<N;k++){const n0=r.foes.length;spawn3(0);const e=r.foes[n0];if(!e)break;const a=a0+k*T/N;e.x=p.x+Math.cos(a)*ra;e.y=p.y+Math.sin(a)*ra;e.hp=e.max=Math.max(1,Math.round(e.max*.7));e.s*=1.15;e.horde=true;h.n++}}}
+function hordeHud(r){const h=r.horde;if(!h||OPTS.calm)return;const el=r.t-h.t0,a=(.22+.12*Math.sin(r.t*10))*Math.min(1,el*2,(10-el)*2);c.save();const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(255,40,40,0)');g.addColorStop(1,`rgba(255,40,40,${a})`);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const s=L(`🌊 대군 몰아치기 · ${Math.max(0,Math.ceil(10-el))}초`,`🌊 Horde · ${Math.max(0,Math.ceil(10-el))}s`);c.font=`900 ${isMob()?13:15}px system-ui`;c.textAlign='center';const w=c.measureText(s).width+20;c.fillStyle='#2a0606d8';c.beginPath();c.roundRect(W/2-w/2,isMob()?52:58,w,24,12);c.fill();c.fillStyle='#ffb0a0';c.fillText(s,W/2,(isMob()?52:58)+17);c.restore()}
+/* ---- 경험치 결정: 더 크게 보이고, 더 멀리서 빨려 오며, 시간이 갈수록 더 많이 줌 (레벨업 간격이 후반에도 30초 안팎) ---- */
+{const base=drawLoot;drawLoot=function(k,x,y,sz){if(k===0||k===1){const s2=sz*1.4,d=(s2-sz)/2;try{const r=R;if(r&&!OPTS.calm){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.45+.2*Math.sin(r.t*6+x*.05);const g=c.createRadialGradient(x+sz/2,y+sz/2,1,x+sz/2,y+sz/2,s2*.7);g.addColorStop(0,k?'rgba(120,200,255,.8)':'rgba(120,255,200,.7)');g.addColorStop(1,'rgba(120,255,200,0)');c.fillStyle=g;c.beginPath();c.arc(x+sz/2,y+sz/2,s2*.7,0,T);c.fill();c.restore()}}catch{}return base(k,x-d,y-d,s2)}return base(k,x,y,sz)}}
+{const base=xpAdd;xpAdd=function(n,...a){try{const r=R;if(r&&!drill&&n<needs()){const v=n*(1+r.t/650)+(r.xpFr||0);n=Math.floor(v);r.xpFr=v-n;if(!n)return}}catch{}return base(n,...a)}}
+function gemPull(r,dt){const p=r.p,R2=150*(1+(r.lv[16]||0)*.08);for(const v of r.loot){if(v.k>1)continue;const dx=p.x-v.x,dy=p.y-v.y,d=Math.hypot(dx,dy);if(d<R2&&d>6){const sp=260+(R2-d)*3;v.x+=dx/d*sp*dt;v.y+=dy/d*sp*dt}}}
+/* ---- 처치 손맛: 짧은 '팍' 소리(음 높이 무작위) + 흰 섬광 링 + 파편 ---- */
+const POPS=[];let popGapT=0;
+function killPop(e){const r=R;if(!r)return;if(!OPTS.calm&&POPS.length<140){POPS.push({x:e.x,y:e.y,t:0,r:(e.r||8),m:!!(e.m||e.cmd)});const n=e.m?10:4;for(let k=0;k<n;k++){const a=rand(T),s=90+rand(160);POPS.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,sp:1})}}
+  try{const now=ac&&ac.currentTime;if(!ac||P.mute||audioHold||document.hidden||now-popGapT<.035||voices>=9)return;popGapT=now;const o=ac.createOscillator(),g=ac.createGain(),f=e.m?220:520+rand(380);o.type='triangle';o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(f*.35,now+.07);g.gain.setValueAtTime(e.m?.22:.09,now);g.gain.exponentialRampToValueAtTime(.001,now+.08);o.connect(g);g.connect(sfxBus);o.start(now);o.stop(now+.09)}catch{}}
+{const base=comboAdd;comboAdd=function(r,e,...a){const res=base(r,e,...a);try{if(r&&e&&!drill)killPop(e)}catch{}return res}}
+function popTick(dt){for(const q of POPS){q.t+=dt;if(q.sp){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-4*dt;q.vy*=1-4*dt}}for(let i=POPS.length-1;i>=0;i--)if(POPS[i].t>(POPS[i].sp?.35:.22))POPS.splice(i,1)}
+function popDraw(){if(!POPS.length)return;c.save();c.globalCompositeOperation='lighter';for(const q of POPS){if(q.sp){const a=1-q.t/.35;c.globalAlpha=a;c.fillStyle='#fff3d0';c.fillRect(q.x-1.5,q.y-1.5,3,3)}else{const k=q.t/.22,a=1-k;c.globalAlpha=a*.9;c.strokeStyle=q.m?'#ffd27a':'#ffffff';c.lineWidth=2.5*a+.5;c.beginPath();c.arc(q.x,q.y,q.r*(1+k*2.2),0,T);c.stroke()}}c.restore()}
+/* 연결 */
+{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&!drill&&mode==='play'){phaseTick(r);hordeTick(r,dt);gemPull(r,dt)}popTick(dt)}catch(err){console.error(err)}return res}}
+{const base=warningArt;warningArt=function(...a){const res=base(...a);try{popDraw()}catch{}return res}}
+{const base=alertBanner;alertBanner=function(...a){try{const r=R;if(r&&mode==='play'&&!drill){phaseHud(r)}}catch{}const res=base(...a);try{const r=R;if(r&&mode==='play')hordeHud(r)}catch{}return res}}
