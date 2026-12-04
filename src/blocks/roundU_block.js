@@ -16,7 +16,7 @@ function combatLog(r,title){const m=r&&r.dmgW;if(!m)return null;const rows=Objec
   box.innerHTML=`<b>📡 ${title}</b>`+rows.map(([k,v])=>`<div class="cb-r">${cbIcon(k)}<span class="cb-n">${cbName(k)}</span><span class="cb-b"><i style="width:${Math.max(3,v/max*100)}%"></i></span><span class="cb-v">${Math.round(v).toLocaleString()} <small>${Math.round(v/tot*100)}% · ${(v/sec).toFixed(1)}/s</small></span></div>`).join('');return box}
 {const base=pauseExtras;pauseExtras=function(d){base(d);try{const r=R;const row=document.createElement('div');row.className='optrow';d.append(row);
   const t1=button(row,'',()=>{optSet('dmg',!OPTS.dmg);lab()}),t2=button(row,'',()=>{optSet('calm',!OPTS.calm);lab()});
-  const lab=()=>{t1.textContent=(OPTS.dmg?'🔢 ':'▫ ')+L('피해 숫자 ','Damage numbers ')+(OPTS.dmg?'ON':'OFF');t2.textContent=(OPTS.calm?'🌙 ':'⚡ ')+L('번쩍임·흔들림 줄이기 ','Reduce flashes & shake ')+(OPTS.calm?'ON':'OFF')};lab();
+  const lab=()=>{t1.textContent=L('피해 숫자 표시 · ','Damage numbers · ')+(OPTS.dmg?L('켜짐','ON'):L('꺼짐','OFF'));t2.textContent=L('번쩍임·흔들림 줄이기 · ','Reduce flashes & shake · ')+(OPTS.calm?L('켜짐','ON'):L('꺼짐','OFF'))};lab();
   if(r){const cb=combatLog(r,L('지금까지 전투 기록','Combat log so far'));if(cb)d.append(cb)}}catch(err){console.error(err)}}}
 {const base=finish;finish=function(...a){const res=base(...a);try{const r=R;if(r&&r.ended&&!r.cbShown){r.cbShown=true;const d=$('pop');if(d&&$('dlg').open){const cb=combatLog(r,L('전투 기록 · 무기별 피해','Combat log · damage by weapon'));if(cb)d.append(cb)}}}catch(err){console.error(err)}return res}}
 /* -- 중력 포위망: 4분부터 약 95초마다, 적들이 궤도를 돌며 조여 옴 · 초록 틈으로 탈출 -- */

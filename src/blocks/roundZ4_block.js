@@ -107,3 +107,45 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 #ships .shipgo{position:absolute;left:8px;right:8px;bottom:7px;height:28px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;border:1px solid #5ff3d6;background:linear-gradient(100deg,#0e4a46,#137062);color:#eafffb;font:900 13px system-ui;letter-spacing:1px;box-shadow:0 0 12px #5ff3d655;animation:shipGo 1.6s ease-in-out infinite;cursor:pointer}
 #ships .shipgo i{font-style:normal;font-size:11px}#ships .shipgo:hover{filter:brightness(1.15)}
 @keyframes shipGo{50%{box-shadow:0 0 20px #5ff3d6aa}}`;document.head.append(st)}
+/* ===== 모바일 버튼 정리: 전체화면·지도 버튼을 게임 화면 안(회전 화면에서도 같이 돎)으로, 글자 표시 · 방향키를 안쪽으로 ===== */
+setInterval(()=>{try{const fl=$('flight'),fly=document.body.classList.contains('flying')&&fl&&!fl.hidden;let box=$('fbtns');if(fl&&!box){box=document.createElement('div');box.id='fbtns';fl.append(box)}for(const id of ['fsbtn','mapbtn']){const b=$(id);if(!b)continue;const want=fly?box:document.body;if(b.parentElement!==want)want.append(b);
+    const lab=id==='fsbtn'?(iosFS()||inFS()?L('복귀','Exit'):L('전체','Full')):L('지도','Map');let sm=b.querySelector('small');if(!sm){sm=document.createElement('small');b.append(sm)}if(sm.textContent!==lab)sm.textContent=lab;if(id==='mapbtn'&&!b.querySelector('svg')){b.innerHTML=ICO.map+'<small>'+lab+'</small>'}}}catch{}},500);
+{const st=document.createElement('style');st.textContent=`
+#fsbtn,#mapbtn{width:46px!important;height:50px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.8!important}
+#fsbtn small,#mapbtn small{font:800 10px/1 system-ui;color:#bfefff;letter-spacing:.5px}
+#fsbtn{top:38%!important}#mapbtn{top:calc(38% + 58px)!important}
+@media (pointer:fine){#mapbtn{top:auto!important;bottom:12px}}
+body.mobile #pad{right:calc(env(safe-area-inset-right) + 64px)!important}
+body.mobile #padzone{width:calc(min(46vmin,190px) + 110px)!important}`;document.head.append(st)}
+/* ===== 몬스터 둥지: 내가 찾아가서 쓸어 담는 몬스터 밭 =====
+   · 20초부터 약 45초마다 하나씩, 동시에 최대 3곳 · 다음 비콘으로 가는 길 근처(옆으로 비켜서)에 생김
+   · 가까이 가면(900) 둥지가 깨어나 몬스터 무리가 우르르 나옴 · 한가운데 '둥지 핵'(정예)을 부수면 소탕
+   · 소탕 보상: 보물상자 1 · 경험치 결정 다수 · 골드 · 화면 흔들림 · 지도·가장자리 화살표에 표시 */
+function nestSpawn(r){const p=r.p,b=rtNext(r);let a=rand(T);if(b)a=Math.atan2(b.y-p.y,b.x-p.x)+(Math.random()<.5?1:-1)*(.5+rand(.6));const d=750+rand(450);
+  const n={id:(r.nestN=(r.nestN|0)+1),x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,rad:240,pop:Math.round(26+Math.min(40,r.t*.04)),out:0,awake:false,core:null,kills:0,t0:r.t,seed:rand(1000)};(r.nests??=[]).push(n)}
+function nestTick(r,dt){if(drill||runDur()!==CAMPAIGN&&!r.route)return;const p=r.p;r.nests??=[];r.nestNext??=20;const bossOn=r.boss&&!r.bossDown;
+  if(!bossOn&&!r.term&&r.t>=r.nestNext&&r.nests.length<3){nestSpawn(r);r.nestNext=r.t+42+rand(10)}
+  for(const n of r.nests){const d=Math.hypot(n.x-p.x,n.y-p.y);
+    if(!n.awake&&d<900){n.awake=true;try{play('Mon_Growl',.6,.5);qBanner(L('☣ 몬스터 둥지','☣ Monster nest'),L('가운데 둥지 핵을 부수면 보물상자!','Break the nest core for a vault!'),'#ff8a6a',2.2)}catch{}
+      const n0=r.foes.length;spawn3(1);const c=r.foes.length>n0?r.foes[n0]:null;if(c){c.x=n.x;c.y=n.y;c.hp=c.max=Math.round(c.max*(2+r.t*.0015));c.s=0;c.armor=Math.max(c.armor||0,.25);c.nestCore=n.id;n.core=c}}
+    if(n.awake&&n.out<n.pop&&r.foes.length<(isMob()?150:230)){n.sp=(n.sp||0)-dt;if(n.sp<=0){n.sp=.25;for(let k=0;k<5&&n.out<n.pop;k++){const n0=r.foes.length;spawn3(0);const e=r.foes.length>n0?r.foes[n0]:null;if(!e)break;const a=rand(T),rr=rand(n.rad);e.x=n.x+Math.cos(a)*rr;e.y=n.y+Math.sin(a)*rr;e.nest=n.id;n.out++}}}
+    if(n.core&&(n.core.hp<=0||!r.foes.includes(n.core))&&!n.done){n.done=true;drop(n.x,n.y,5);for(let k=0;k<18;k++)drop(n.x+rand(160)-80,n.y+rand(160)-80,1);const g=Math.round(40+r.t*.08);r.earned=(r.earned||0)+g;r.nestClear=(r.nestClear|0)+1;
+      effect(n.x,n.y,180,'#ff8a6a');kick(.9,[80,40,160]);try{play('Rare_Reward',.5,.4)}catch{}r.notice=L(`☣ 둥지 소탕! 보물상자 · 경험치 결정 · 골드 +${g} ₿`,`☣ Nest cleared! Vault · XP · +${g} ₿`);r.until=r.t+3}
+    if(!n.awake&&r.t-n.t0>120)n.done=true}
+  r.nests=r.nests.filter(n=>!n.done)}
+function nestDraw(r){for(const n of r.nests||[]){const t=r.t;c.save();const pulse=.5+.5*Math.sin(t*2+n.seed);
+  for(let k=0;k<7;k++){const a=n.seed+k*.9,rr=n.rad*(.45+.35*((k*37)%10)/10),x=n.x+Math.cos(a)*rr*.6,y=n.y+Math.sin(a*1.3)*rr*.5,g=c.createRadialGradient(x,y,4,x,y,rr);g.addColorStop(0,n.awake?'rgba(170,30,60,.32)':'rgba(120,40,140,.28)');g.addColorStop(1,'rgba(60,0,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,T);c.fill()}
+  c.strokeStyle=`rgba(255,120,110,${.25+.25*pulse})`;c.lineWidth=2;c.setLineDash([3,9]);c.lineDashOffset=-t*10;c.beginPath();c.arc(n.x,n.y,n.rad,0,T);c.stroke();c.setLineDash([]);
+  if(!n.awake){for(let k=0;k<9;k++){const a=n.seed*3+k*.7,rr=40+((k*53)%9)*18,x=n.x+Math.cos(a)*rr,y=n.y+Math.sin(a)*rr;c.fillStyle='rgba(255,140,120,.55)';c.beginPath();c.arc(x,y,3+pulse*1.5,0,T);c.fill()}}
+  const left=Math.max(0,n.pop-n.out)+r.foes.filter(e=>e.nest===n.id&&e.hp>0).length,s=n.awake?L(`☣ 둥지 · 남은 몬스터 ${left}`,`☣ Nest · ${left} left`):L(`☣ 몬스터 둥지 · ${n.pop}마리`,`☣ Monster nest · ${n.pop}`);c.font='900 12px system-ui';c.textAlign='center';const w=c.measureText(s).width+16;c.fillStyle='#1a0608d8';c.beginPath();c.roundRect(n.x-w/2,n.y-n.rad-26,w,20,10);c.fill();c.fillStyle='#ffb0a0';c.fillText(s,n.x,n.y-n.rad-12);
+  if(n.core&&n.core.hp>0){const e=n.core;c.strokeStyle='#ff8a6a';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,e.r+14+3*pulse,0,T);c.stroke()}c.restore()}}
+function nestHud(r){for(const n of r.nests||[]){const d=Math.hypot(n.x-r.p.x,n.y-r.p.y);if(d<1600)try{edgeMark(n.core&&n.core.hp>0?n.core:n,'#ff8a6a','☣')}catch{}}}
+{const base=battleTick;battleTick=function(dt,...a){const res=base(dt,...a);try{const r=R;if(r&&!drill&&mode==='play')nestTick(r,dt)}catch(err){console.error(err)}return res}}
+{const base=routeDraw;routeDraw=function(...a){try{const r=R;if(r&&(mode==='play'||mode==='pause'))nestDraw(r)}catch(err){console.error(err)}return base(...a)}}
+{const base=alertBanner;alertBanner=function(...a){const res=base(...a);try{const r=R;if(r&&mode==='play')nestHud(r)}catch{}return res}}
+/* ===== 오른쪽 위 모바일 버튼에 이름 붙이기: ⏸ 일시정지 · 📖 설계도(무기·액세서리 조합표) ===== */
+{const base=mobileLabel;mobileLabel=function(...a){const res=base(...a);try{const p=$('mPause'),m=$('mAtlas');
+  if(p)p.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><small>${L('일시정지','Pause')}</small>`;
+  if(m)m.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><small>${L('설계도','Recipes')}</small>`;}catch{}return res}}
+{const st=document.createElement('style');st.textContent=`#mPause,#mAtlas{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#dff4ff}#mPause small,#mAtlas small{font:800 9px/1 system-ui;letter-spacing:.3px;color:#bfe3ff;white-space:nowrap}`;document.head.append(st)}
+setTimeout(()=>{try{mobileLabel()}catch{}},800);
