@@ -8,7 +8,7 @@ const JP_URL={c:'./assets/cine/rift_vault_closed.jpg',o:'./assets/cine/rift_vaul
 function jpPreload(){for(const k in JP_URL){if(JP_IMG[k])continue;const im=new Image();im.decoding='async';im.onerror=()=>{if(im.src.indexOf('cloudfront')<0)im.src=JP_CDN[k]};im.src=JP_URL[k];JP_IMG[k]=im}}
 setTimeout(jpPreload,1500);
 function jpCine(prize,d,done){jpPreload();const imgOK=()=>['c','o'].every(k=>JP_IMG[k]&&JP_IMG[k].complete&&JP_IMG[k].naturalWidth>0);let useImg=imgOK();const big=prize==='jackpot',T=big?6.6:3.4,r=R,gold=Math.round(300+(r?r.t:0)*.6),calm=typeof optGet==='function'&&optGet('calm');
-  const cv=document.createElement('canvas'),lowH=innerHeight<560,H=lowH?Math.max(170,Math.min(300,innerHeight-96)):Math.round(Math.min(420,innerWidth*.86)*1.18),W=lowH?Math.round(Math.min(innerWidth*.5,H*1.5)):Math.min(420,Math.round(innerWidth*.86));cv.width=W*2;cv.height=H*2;cv.className='jpcv';cv.style.width=W+'px';cv.style.height=H+'px';
+  const cv=document.createElement('canvas'),lowH=innerHeight<560,H=lowH?Math.max(170,Math.min(300,innerHeight-96)):Math.round(Math.min(440,innerWidth*.86)*.8),W=lowH?Math.round(Math.min(innerWidth*.55,H*1.4)):Math.min(440,Math.round(innerWidth*.86));cv.width=W*2;cv.height=H*2;cv.className='jpcv';cv.style.width=W+'px';cv.style.aspectRatio=W+' / '+H;
   const res=document.createElement('div');res.className='jpres';res.id='jpres';const hint=document.createElement('small');hint.className='jphint';hint.textContent=L('화면을 누르면 건너뛰기','Tap to skip');d.append(cv,hint,res);
   const g=cv.getContext('2d');g.scale(2,2);const cx=W/2,cy=H*.44,vault=HF('jp_chest')||lootArt(5),TT=Math.PI*2;
   const icon=k=>typeof k==='string'&&k.startsWith('evo:')?(HF('item'+k.slice(4))||lootArt(5)):k==='vault'?lootArt(5):k==='bomb'?(HF('item_grenade')||null):null,emo={coin:'₿',heal:'✚',bomb:'💣',vault:'🎁'},emoCol={coin:'#ffd24a',heal:'#5dff9a'};
@@ -64,7 +64,7 @@ jpOpen=function(g){const r=R;mode='chest';keys.clear();const roll=Math.random(),
   const d=modal(L('✨ 리프트 금고','✨ Rift vault'),'');const p=d.querySelector('p');if(p)p.remove();d.classList.add('jpdlg');
   jpCine(prize,d,()=>{try{jpGrant(prize,d)}catch(err){console.error(err);close();resumePlay()}})};
 {const st=document.createElement('style');st.textContent=`
-.jpcv{display:block;margin:6px auto 4px;border-radius:12px;border:1px solid #4ff0d055;box-shadow:0 0 22px #4ff0d033;cursor:pointer;max-width:100%}
+.jpcv{display:block;margin:6px auto 4px;border-radius:12px;border:1px solid #4ff0d055;box-shadow:0 0 22px #4ff0d033;cursor:pointer;max-width:100%;max-height:calc(100vh - 110px);height:auto!important;width:auto;object-fit:contain}
 .jphint{display:block;text-align:center;color:#8fb0c8}
 @media (max-height:560px){#pop.jpdlg{display:grid;grid-template-columns:auto minmax(150px,1fr);column-gap:12px;align-items:center}#pop.jpdlg h2{display:none}#pop.jpdlg .jpcv{grid-row:1/5;margin:0}#pop.jpdlg .jphint{font-size:11px}#pop.jpdlg .jpres{font-size:13px;line-height:1.35;text-align:left}}.jpdlg .jpres{text-align:center;margin:6px 0}`;document.head.append(st)}
 /* ===== END ROUND T BLOCK ===== */

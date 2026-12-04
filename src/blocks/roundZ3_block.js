@@ -126,7 +126,7 @@ function sigHud(r){const list=r.sig||[];if(!list.length)return;const mob=isMob()
 @keyframes rwIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}`;document.head.append(st)}
 
 /* ---- 6) 대박 상자 불꽃놀이 ---- */
-function fireworks(sec=3.4){const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:99998;pointer-events:none';document.body.append(cv);const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;g.scale(dpr,dpr);
+function fireworks(sec=3.4,ox=null,oy=null){const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:99998;pointer-events:none;background:transparent!important;border:0;box-shadow:none';const host=document.createElement('div');host.setAttribute('popover','manual');host.style.cssText='position:fixed;inset:0;margin:0;padding:0;border:0;background:transparent;width:100vw;height:100vh;max-width:none;max-height:none;pointer-events:none;overflow:hidden';cv.style.position='absolute';host.append(cv);document.body.append(host);try{host.showPopover()}catch{};const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;g.scale(dpr,dpr);
   const Wd=innerWidth,Hd=innerHeight,ps=[],rockets=[],cols=['#ffd27a','#7dffe6','#ff8ad0','#b98cff','#fff3c4','#7fc8ff'];let t0=performance.now(),last=t0,nextR=0,flash=1;
   const burst=(x,y,col,n=70)=>{for(let i=0;i<n;i++){const a=rand(T),s=120+rand(320);ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1+rand(.8),t:0,col:Math.random()<.2?'#ffffff':col,sz:1.5+rand(2.2)})}for(let i=0;i<18;i++){const a=i/18*T;ps.push({x,y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:.55,t:0,col:'#ffffff',sz:2.6,streak:true})}try{play('Jp_Burst',.45,.15)}catch{}vib(40)};
   const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const el=(now-t0)/1000;g.clearRect(0,0,Wd,Hd);
@@ -137,9 +137,9 @@ function fireworks(sec=3.4){const cv=document.createElement('canvas');cv.style.c
     for(let i=rockets.length-1;i>=0;i--)if(rockets[i].done)rockets.splice(i,1);
     for(const p of ps){p.t+=dt;p.vx*=1-1.6*dt;p.vy=p.vy*(1-1.6*dt)+90*dt;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=Math.max(0,1-p.t/p.life);g.globalAlpha=a;if(p.streak){g.strokeStyle=p.col;g.lineWidth=p.sz;g.beginPath();g.moveTo(ox,oy);g.lineTo(p.x,p.y);g.stroke()}else{g.fillStyle=p.col;g.beginPath();g.arc(p.x,p.y,p.sz*(.6+a*.6),0,T);g.fill();if(Math.random()<.15){g.fillStyle='#fff';g.fillRect(p.x,p.y,1.4,1.4)}}}
     g.globalAlpha=1;g.globalCompositeOperation='source-over';for(let i=ps.length-1;i>=0;i--)if(ps[i].t>ps[i].life)ps.splice(i,1);
-    if(el<sec+1.5||ps.length)requestAnimationFrame(tick);else cv.remove()};
-  burst(Wd/2,Hd*.42,'#ffd27a',110);requestAnimationFrame(tick);try{play('Jp_Fanfare',.55,.5)}catch{}}
-{const base=jpCine;jpCine=function(prize,d,done){const res=base(prize,d,done);try{if(prize==='jackpot'||(jpCine.rw&&jpCine.rw.length>=3)){setTimeout(()=>fireworks(3.6),900);vib([120,60,120,60,300])}}catch(err){console.error(err)}return res};}
+    if(el<sec+1.5||ps.length)requestAnimationFrame(tick);else host.remove()};
+  const X0=ox??Wd/2,Y0=oy??Hd*.42;/* 콰콰쾅: 0.18초 간격 3연발 + 마지막 큰 폭발 */[[0,'#ffd27a',90],[.18,'#7dffe6',80],[.36,'#ff8ad0',80],[.62,'#fff3c4',150]].forEach(([dl,col,n],i)=>setTimeout(()=>{burst(X0+(i===3?0:(rand(2)-1)*60),Y0+(i===3?0:(rand(2)-1)*40),col,n);flash=i===3?1:.5;vib(i===3?260:70)},dl*1000));nextR=.7;requestAnimationFrame(tick);setTimeout(()=>{try{play('Jp_Fanfare',.6,.5)}catch{}},500)}
+{const base=jpCine;jpCine=function(prize,d,done){const res=base(prize,d,done);try{const big=prize==='jackpot'||(jpCine.rw&&jpCine.rw.length>=3);if(big){const op=1.5;vib([40,60,40,60,40]);setTimeout(()=>{const cv=d.querySelector('.jpcv'),b=cv?cv.getBoundingClientRect():null;fireworks(3.8,b?b.left+b.width/2:null,b?b.top+b.height*.44:null);try{if(R)kick(1.2)}catch{}},op*1000)}}catch(err){console.error(err)}return res};}
 
 /* ---- 7) 진화 무기 광역기 ---- */
 const EVX=[];
