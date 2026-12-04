@@ -58,3 +58,40 @@ function rtGuideHud(r){const b=rtNext(r);if(!b||drill)return;const p=r.p,d=Math.
 {const base=warningArt;warningArt=function(...a){const res=base(...a);try{const r=R;if(r){beamDraw(r);termDraw(r)}}catch(err){console.error(err)}return res}}
 {const base=alertBanner;alertBanner=function(...a){const res=base(...a);try{const r=R;if(r&&mode==='play'&&r.route)rtGuideHud(r)}catch(err){console.error(err)}return res}}
 /* ===== END ROUND Z-4 ===== */
+
+/* ===== 아이폰 전체 화면 =====
+   아이폰 Safari는 웹페이지 전체 화면 기능(Fullscreen API)을 막아 둠 → 버튼을 눌러도 아무 일도 없던 문제.
+   · 아이폰에서 전체 화면 버튼: 화면 꽉 채우기 모드(머리말·여백 숨김, 안전 영역 맞춤)로 바꾸고, 진짜 전체 화면 방법(홈 화면에 추가)을 그림으로 안내
+   · 홈 화면 앱으로 열면(주소창 없음) 이미 전체 화면으로 취급 · 아이패드는 webkit 전체 화면을 씀 */
+const IOS_DEV=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),IOS_NOFS=IOS_DEV&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen,
+  IOS_APP=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
+if(IOS_DEV)document.documentElement.classList.add('ios');if(IOS_APP())document.documentElement.classList.add('iosapp');
+const iosFS=()=>document.documentElement.classList.contains('ifs')||(IOS_DEV&&IOS_APP());
+function iosGuide(force){if(!force){try{if(sessionStorage.getItem('gnome.iosfs'))return}catch{}}try{sessionStorage.setItem('gnome.iosfs','1')}catch{}
+  const el=document.createElement('div');el.id='iosfs';el.innerHTML=`<div class="ib"><b>${L('아이폰 전체 화면','iPhone full screen')}</b><p>${L('아이폰 Safari는 웹 게임의 전체 화면을 막아 두었습니다. 지금은 화면을 최대한 꽉 채웠고, <b>주소창까지 없애려면</b> 아래처럼 홈 화면에 추가해 앱으로 여세요.','Safari on iPhone blocks full screen for web games. The game now fills the screen as much as it can; to <b>remove the address bar too</b>, add it to your Home Screen and open it from there.')}</p>
+    <ol><li><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span><span>${L('Safari 아래(또는 위) <b>공유</b> 버튼','Tap <b>Share</b> in Safari')}</span></li>
+    <li><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span>${L('<b>홈 화면에 추가</b>','<b>Add to Home Screen</b>')}</span></li>
+    <li><span class="ic">🚀</span><span>${L('홈 화면의 <b>GNOME</b> 아이콘으로 실행 → 주소창 없는 전체 화면','Open the <b>GNOME</b> icon → no address bar')}</span></li></ol>
+    <small>${L('세이브는 브라우저마다 따로 저장됩니다. 옮기려면 먼저 “세이브 내보내기”를 하세요.','Saves are stored per browser. Use “Export save” first to move your progress.')}</small><button type="button" class="go">${L('확인','OK')}</button></div>`;
+  el.querySelector('button').onclick=()=>el.remove();el.addEventListener('pointerdown',e=>{if(e.target===el)el.remove()});document.body.append(el)}
+{const base=fsToggle;fsToggle=async function(...a){if(!IOS_NOFS)return base(...a);const h=document.documentElement;
+  if(IOS_APP()){r_toast(L('이미 전체 화면(홈 화면 앱)입니다','Already full screen (Home Screen app)'));return}
+  const on=!h.classList.contains('ifs');h.classList.toggle('ifs',on);try{if(on){fsgoDismissed=true;setMobile(true);scrollTo(0,0)}}catch{}try{layoutSync()}catch{}fsBtnSync();if(on)iosGuide(false)}}
+function r_toast(s){const t=document.createElement('div');t.className='iostoast';t.textContent=s;document.body.append(t);setTimeout(()=>t.remove(),2200)}
+{const base=fsBtnSync;fsBtnSync=function(){base();if(!IOS_DEV)return;const b=$('fsbtn');if(!b)return;const on=iosFS();if(b.dataset.ic!==String(on)){b.innerHTML=on?ICO.fsx:ICO.fs;b.dataset.ic=String(on)}b.classList.toggle('need',!on);b.title=on?L('꽉 채우기 끄기','Exit fill mode'):L('전체 화면','Full screen')}}
+{const st=document.createElement('style');st.textContent=`
+html.ifs,html.ifs body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.ifs body.flying>header,html.ifs body.flying #gnotpx,html.ifs body.flying .buildtag,html.ifs body.flying #hud,html.ifs body.flying #stat{display:none!important}
+html.ifs body.mobile.flying #flight:not([hidden]){position:fixed!important;inset:0!important;width:100vw;height:100dvh;margin:0!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;background:#000;display:grid;place-items:center;z-index:50}
+html.ifs body.mobile #space{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*var(--ar,1.8261)))!important;height:auto!important}
+html.iosapp body{padding-top:env(safe-area-inset-top)}
+#iosfs{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:rgba(2,6,16,.72);padding:16px}
+#iosfs .ib{max-width:420px;width:100%;max-height:92dvh;overflow:auto;border-radius:18px;border:1px solid #2c4a7a;background:linear-gradient(180deg,#0f1a38,#070c1e);padding:16px 18px;color:#e8f2ff;box-shadow:0 20px 60px #000a}
+#iosfs b{color:#fff}#iosfs .ib>b{display:block;font-size:17px;margin-bottom:6px;color:#7dffe6}#iosfs p{font-size:13px;line-height:1.5;color:#c8d8f2;margin:0 0 10px}
+#iosfs ol{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}#iosfs li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#121f40;border:1px solid #24406c;font-size:13px}
+#iosfs .ic{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#1c3060;color:#9fd8ff;font-size:16px}
+#iosfs small{display:block;font-size:11px;color:#8fa8cc;margin-bottom:10px}#iosfs .go{width:100%}
+@media (max-height:500px){#iosfs .ib{max-width:680px;padding:12px 14px}#iosfs .ib>b{font-size:15px;margin-bottom:4px}#iosfs p{font-size:12px;margin-bottom:8px}#iosfs ol{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#iosfs li{flex-direction:column;align-items:flex-start;gap:6px;font-size:12px;padding:8px}#iosfs small{margin-bottom:8px}#iosfs .go{padding:8px}}
+.iostoast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99991;padding:8px 14px;border-radius:999px;background:#061226ee;border:1px solid #7dffe6aa;color:#dffff9;font:700 13px system-ui}`;document.head.append(st)}
+/* 설정·일시정지의 전체 화면 줄에서도 아이폰 안내를 다시 볼 수 있게 */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.fsrow');if(t&&IOS_NOFS){e.preventDefault();e.stopPropagation();fsToggle();iosGuide(true)}},true);

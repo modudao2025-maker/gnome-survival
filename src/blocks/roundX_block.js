@@ -135,7 +135,13 @@ function routeDraw(){const r=R;if(!r||!r.route||!rtActive(r))return;const p=r.p,
     else if(cur){c.fillStyle='#061226cc';c.beginPath();c.roundRect(b.x-58,b.y-96,116,22,11);c.fill();c.fillStyle='#bffff3';c.font='900 12px system-ui';c.textAlign='center';c.fillText(`${RT_ICON[b.type]} ${b.q?L('점화 중','Lighting'):''} ${L({supply:'보급 비콘',armory:'무기고 비콘',vault:'금고 비콘',core:'핵 관측 비콘'}[b.type],{supply:'Supply beacon',armory:'Armory beacon',vault:'Vault beacon',core:'Core beacon'}[b.type])}`,b.x,b.y-81)}
     c.restore()});
   try{rtQuestDraw(r)}catch(err){console.error(err)}
-  const b=rtNext(r);if(b){const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d>160){const a=Math.atan2(dy,dx),L0=70,L1=Math.min(d-RT_R,330);c.save();c.strokeStyle='#7dffe6';c.globalAlpha=.3;c.lineWidth=3;c.setLineDash([4,14]);c.lineDashOffset=-t*40;c.beginPath();c.moveTo(p.x+Math.cos(a)*L0,p.y+Math.sin(a)*L0);c.lineTo(p.x+Math.cos(a)*L1,p.y+Math.sin(a)*L1);c.stroke();c.restore()}}}
+  const b=rtNext(r);if(b){const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d>160){/* 항로 빛길: 어느 배경에서도 보이게 — 어두운 테두리 + 넓은 빛띠 + 밝은 중심선 + 비콘 쪽으로 흐르는 흰 화살표 */
+    const a=Math.atan2(dy,dx),L0=62,L1=Math.max(L0+40,Math.min(d-RT_R*.8,1600)),ux=Math.cos(a),uy=Math.sin(a),x0=p.x+ux*L0,y0=p.y+uy*L0,x1=p.x+ux*L1,y1=p.y+uy*L1,col=b.q?'#ffd27a':'#7dffe6';c.save();c.lineCap='round';
+    const fade=c.createLinearGradient(x0,y0,x1,y1);fade.addColorStop(0,'rgba(0,0,0,.55)');fade.addColorStop(1,'rgba(0,0,0,.25)');c.strokeStyle=fade;c.lineWidth=11;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    c.globalCompositeOperation='lighter';const band=c.createLinearGradient(x0,y0,x1,y1);band.addColorStop(0,b.q?'rgba(255,210,122,.30)':'rgba(125,255,230,.30)');band.addColorStop(1,b.q?'rgba(255,210,122,.12)':'rgba(125,255,230,.12)');c.strokeStyle=band;c.lineWidth=24;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    c.globalCompositeOperation='source-over';c.strokeStyle=col;c.globalAlpha=.95;c.lineWidth=3.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    const step=78,off=(t*150)%step;for(let s2=L0+off;s2<L1-10;s2+=step){const x=p.x+ux*s2,y=p.y+uy*s2,fa=1-Math.max(0,(s2-L0)/(L1-L0))*.55;c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=fa;c.fillStyle='#04141c';c.beginPath();c.moveTo(13,0);c.lineTo(-5,-10);c.lineTo(0,0);c.lineTo(-5,10);c.closePath();c.fill();c.fillStyle='#ffffff';c.beginPath();c.moveTo(10,0);c.lineTo(-4,-7);c.lineTo(-.5,0);c.lineTo(-4,7);c.closePath();c.fill();c.restore()}
+    c.restore()}}}
 /* ---- 화면(HUD): 구역 색조 · 가장자리 화살표 · 항로 막대 ---- */
 function routeHud(){const r=R;if(!r||!r.route||mode!=='play'&&mode!=='pause')return;if(!rtActive(r))return;const rt=r.route,p=r.p,mob=isMob(),z=rtZone(r);
   c.save();if(mob){c.globalAlpha=.05}else{c.globalCompositeOperation='soft-light';c.globalAlpha=OPTS.calm?.1:.16}c.fillStyle=rtTint(z);c.fillRect(0,0,W,H);c.restore();

@@ -15,7 +15,7 @@ function mobileLabel(){$('mobile').textContent=mobileOn?L('PC 화면','Desktop v
   $('fsgoT').textContent='GNOME SURVIVAL';$('fsgoM').textContent=fsMsg||L('가로 화면에서 가장 크게 보입니다.','Plays best in landscape.');$('fsgoB').textContent=L('가로 화면으로 플레이','Play in landscape');$('fsgoX').textContent=L('그대로 보기','Continue as is');layoutSync()}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function landscapeGo(){setMobile(true);const d=document.documentElement;
-  if(isLand()){try{if(!inFS())await (d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):Promise.reject());fsWanted=inFS()}catch{}rotview=false;layoutSync();return 'already'}
+  if(isLand()){try{if(!inFS()){if(d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}fsWanted=inFS()}catch{}rotview=false;layoutSync();return 'already'}
   try{if(!inFS()){if(d.requestFullscreen)await d.requestFullscreen({navigationUI:'hide'});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}}catch{}fsWanted=inFS();
   try{await screen.orientation.lock('landscape');locked=true}catch{}
   for(let i=0;i<12&&!isLand();i++)await wait(80); // 함수 성공 여부가 아니라 실제 화면이 가로가 됐는지 확인
